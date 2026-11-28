@@ -1,5 +1,7 @@
-﻿namespace FiapCloudGames.Application.Services;
+﻿using FiapCloudGames.Application.Interfaces;
 
-public class UserService
+namespace FiapCloudGames.Application.Services;
+
+public class UserService : IUserService
 {
 }
