@@ -1,0 +1,38 @@
+﻿using FiapCloudGames.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace FiapCloudGames.Infrastructure.Persistence.Configurations;
+
+public class UserConfiguration : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder.ToTable("Users");
+
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Name)
+            .IsRequired()
+            .HasMaxLength(User.MaxNameLength);
+
+        builder.Property(x => x.Email)
+            .IsRequired()
+            .HasMaxLength(255);
+
+        builder.Property(x => x.PasswordHash)
+            .IsRequired()
+            .HasMaxLength(255);
+
+        builder.Property(x => x.BirthDate)
+            .IsRequired()
+            .HasColumnType("date");
+
+        builder.Property(x => x.IsBlocked)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.HasIndex(x => x.Email)
+            .IsUnique();
+    }
+}
