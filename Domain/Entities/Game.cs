@@ -2,6 +2,6 @@
 
 namespace FiapCloudGames.Domain.Entities;
 
-public class Game : BaseEntity
+public class Game : AuditableEntity
 {
 }
