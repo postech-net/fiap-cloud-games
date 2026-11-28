@@ -1,4 +1,5 @@
 ﻿using FiapCloudGames.Domain.Common;
+using FiapCloudGames.Domain.Enums;
 
 namespace FiapCloudGames.Domain.Entities;
 
@@ -10,6 +11,7 @@ public class User : AuditableEntity
     public string PasswordHash { get; private set; } = string.Empty;
     public DateOnly BirthDate { get; private set; }
     public bool IsBlocked { get; set; } = false;
+    public UserRoles Role { get; set; }
 
     private User() { }
 

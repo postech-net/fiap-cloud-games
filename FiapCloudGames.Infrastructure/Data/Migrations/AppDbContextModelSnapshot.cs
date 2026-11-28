@@ -57,6 +57,11 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<int>("Role")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
