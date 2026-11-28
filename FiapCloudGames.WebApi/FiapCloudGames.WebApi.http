@@ -1,0 +1,6 @@
+@FiapCloudGames.WebApi_HostAddress = http://localhost:5057
+
+GET {{FiapCloudGames.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
