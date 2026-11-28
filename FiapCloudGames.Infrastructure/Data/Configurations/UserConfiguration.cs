@@ -1,8 +1,9 @@
 ﻿using FiapCloudGames.Domain.Entities;
+using FiapCloudGames.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace FiapCloudGames.Infrastructure.Persistence.Configurations;
+namespace FiapCloudGames.Infrastructure.Data.Configurations;
 
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
@@ -34,5 +35,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(x => x.Email)
             .IsUnique();
+
+        builder.Property(x => x.Role)
+            .IsRequired()
+            .HasConversion<int>()
+            .HasDefaultValue(UserRoles.User);
     }
 }
