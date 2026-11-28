@@ -2,8 +2,4 @@
 
 public static class GameMapping
 {
-    public static GameMapping()
-    {
-        
-    }
 }

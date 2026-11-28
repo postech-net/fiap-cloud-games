@@ -1,10 +1,6 @@
-﻿namespace FiapCloudGames.Application.Mappings
+﻿namespace FiapCloudGames.Application.Mappings;
+
+public static class UserMapping
 {
-    public static class UserMapping
-    {
-        public static UserMapping()
-        {
-            
-        }
-    }
+
 }
