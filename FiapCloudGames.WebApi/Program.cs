@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
+using FiapCloudGames.Infrastructure.Data.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
