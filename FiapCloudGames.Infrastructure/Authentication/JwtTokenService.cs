@@ -7,53 +7,52 @@ using System.Security.Claims;
 using System.Text;
 using JwtRegisteredClaimNames = Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames;
 
-namespace FiapCloudGames.Infrastructure.Authentication
+namespace FiapCloudGames.Infrastructure.Authentication;
+
+public class JwtTokenService : IJwtTokenService
 {
-    public class JwtTokenService : IJwtTokenService
+    private readonly JwtSettings _jwtSettings;
+
+    public JwtTokenService(IOptions<JwtSettings> jwtSettings)
     {
-        private readonly JwtSettings _jwtSettings;
+        _jwtSettings = jwtSettings.Value;
+    }
 
-        public JwtTokenService(IOptions<JwtSettings> jwtSettings)
-        {
-            _jwtSettings = jwtSettings.Value;
-        }
-
-        public TokenResponse GenenationToken(Guid userId, string name, string email, string role)
-        {
-            var expiration = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationInMinutes);
-
-            var claims = new List<Claim>
+    public TokenResponse GenenationToken(Guid userId, string name, string email, string role)
     {
-        new(JwtRegisteredClaimNames.Sub, userId.ToString()),
-        new(JwtRegisteredClaimNames.Name, name),
-        new(JwtRegisteredClaimNames.Email, email),
-        new(ClaimTypes.Role, role),
-        new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-    };
+        var expiration = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationInMinutes);
 
-            var key = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, userId.ToString()),
+            new(JwtRegisteredClaimNames.Name, name),
+            new(JwtRegisteredClaimNames.Email, email),
+            new(ClaimTypes.Role, role),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
 
-            var credentials = new SigningCredentials(
-                key,
-                SecurityAlgorithms.HmacSha256);
+        var key = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(_jwtSettings.SecretKey));
 
-            var token = new JwtSecurityToken(
-                issuer: _jwtSettings.Issuer,
-                audience: _jwtSettings.Audience,
-                claims: claims,
-                expires: expiration,
-                signingCredentials: credentials
-            );
+        var credentials = new SigningCredentials(
+            key,
+            SecurityAlgorithms.HmacSha256);
 
-            var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
+        var token = new JwtSecurityToken(
+            issuer: _jwtSettings.Issuer,
+            audience: _jwtSettings.Audience,
+            claims: claims,
+            expires: expiration,
+            signingCredentials: credentials
+        );
 
-            return new TokenResponse
-            {
-                Token = accessToken,
-                TokenType = "Bearer",
-                Expiration = expiration,
-            };
-        }
+        var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
+
+        return new TokenResponse
+        {
+            Token = accessToken,
+            TokenType = "Bearer",
+            Expiration = expiration,
+        };
     }
 }
