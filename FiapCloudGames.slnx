@@ -3,7 +3,7 @@
     <Project Path="Application/FiapCloudGames.Application.csproj" />
     <Project Path="Domain/FiapCloudGames.Domain.csproj" />
     <Project Path="FiapCloudGames.Infrastructure/FiapCloudGames.Infrastructure.csproj" />
-    <Project Path="FiapCloudGames.WebApi/FiapCloudGames.Web.csproj" />
+    <Project Path="FiapCloudGames.WebApi/FiapCloudGames.WebApi.csproj" />
   </Folder>
   <Folder Name="/tests/" />
 </Solution>
