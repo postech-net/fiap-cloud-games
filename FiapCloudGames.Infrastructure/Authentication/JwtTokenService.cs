@@ -18,7 +18,7 @@ public class JwtTokenService : IJwtTokenService
         _jwtSettings = jwtSettings.Value;
     }
 
-    public TokenResponse GenenationToken(Guid userId, string name, string email, string role)
+    public TokenResponse GenenationToken(long userId, string name, string email, string role)
     {
         var expiration = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationInMinutes);
 
