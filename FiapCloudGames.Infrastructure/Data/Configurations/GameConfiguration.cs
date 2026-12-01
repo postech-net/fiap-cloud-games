@@ -1,12 +1,13 @@
 ﻿using FiapCloudGames.Domain.Entities;
+using FiapCloudGames.Infrastructure.Data.Configurations.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FiapCloudGames.Infrastructure.Data.Configurations;
 
-public class GameConfiguration : IEntityTypeConfiguration<Game>
+public class GameConfiguration : AuditableEntityConfiguration<Game>
 {
-    public void Configure(EntityTypeBuilder<Game> builder)
+    protected override void OnEntityBuild(EntityTypeBuilder<Game> builder)
     {
         builder.ToTable("Games");
 

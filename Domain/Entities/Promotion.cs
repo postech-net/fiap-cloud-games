@@ -11,7 +11,7 @@ public class Promotion : AuditableEntity
     public DateTime EndDate { get; set; }
     public bool IsActive { get; set; }
     public bool IsDeleted { get; set; }
-    public Guid GameId { get; set; }
+    public long GameId { get; set; }
     public Game Game { get; set; } = null!;
     public ICollection<Purchase> Purchases { get; set; } = [];
 }
