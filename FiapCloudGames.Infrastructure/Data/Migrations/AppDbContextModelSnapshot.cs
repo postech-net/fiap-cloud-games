@@ -24,15 +24,17 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Game", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text");
+                    b.Property<long>("CreatedByUserId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -60,33 +62,44 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("UpdateBy")
-                        .HasColumnType("text");
+                    b.Property<long>("UpdateById")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("Name");
+
+                    b.HasIndex("UpdateById");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Games", (string)null);
                 });
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Promotion", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text");
+                    b.Property<long>("CreatedByUserId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("GameId")
-                        .HasColumnType("uuid");
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -117,37 +130,48 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("UpdateBy")
-                        .HasColumnType("text");
+                    b.Property<long>("UpdateById")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("GameId");
+
+                    b.HasIndex("UpdateById");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Promotions", (string)null);
                 });
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Purchase", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text");
+                    b.Property<long>("CreatedByUserId")
+                        .HasColumnType("bigint");
 
-                    b.Property<Guid>("GameId")
-                        .HasColumnType("uuid");
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<Guid?>("PromotionId")
-                        .HasColumnType("uuid");
+                    b.Property<long?>("PromotionId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
@@ -155,29 +179,35 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("UpdateBy")
-                        .HasColumnType("text");
+                    b.Property<long>("UpdateById")
+                        .HasColumnType("bigint");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("GameId");
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("GameId")
+                        .IsUnique();
 
                     b.HasIndex("PromotionId");
 
-                    b.HasIndex("UserId", "GameId")
-                        .IsUnique();
+                    b.HasIndex("UpdateById");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Purchases", (string)null);
                 });
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.User", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateOnly>("BirthDate")
                         .HasColumnType("date");
@@ -185,8 +215,8 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text");
+                    b.Property<long>("CreatedByUserId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -216,30 +246,83 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("UpdateBy")
-                        .HasColumnType("text");
+                    b.Property<long>("UpdateById")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("UpdateById");
+
                     b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("FiapCloudGames.Domain.Entities.Game", b =>
+                {
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", null)
+                        .WithMany("CreatedGames")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("UpdateByUser");
                 });
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Promotion", b =>
                 {
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("FiapCloudGames.Domain.Entities.Game", "Game")
                         .WithMany("Promotions")
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", null)
+                        .WithMany("CreatedPromotions")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("CreatedByUser");
+
                     b.Navigation("Game");
+
+                    b.Navigation("UpdateByUser");
                 });
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Purchase", b =>
                 {
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("FiapCloudGames.Domain.Entities.Game", "Game")
                         .WithMany("Purchases")
                         .HasForeignKey("GameId")
@@ -251,17 +334,42 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                         .HasForeignKey("PromotionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("FiapCloudGames.Domain.Entities.User", "User")
-                        .WithMany("Purchases")
-                        .HasForeignKey("UserId")
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", null)
+                        .WithMany("CreatedPurchases")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("CreatedByUser");
 
                     b.Navigation("Game");
 
                     b.Navigation("Promotion");
 
-                    b.Navigation("User");
+                    b.Navigation("UpdateByUser");
+                });
+
+            modelBuilder.Entity("FiapCloudGames.Domain.Entities.User", b =>
+                {
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
+                        .WithMany()
+                        .HasForeignKey("UpdateById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("UpdateByUser");
                 });
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Game", b =>
@@ -278,7 +386,11 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.User", b =>
                 {
-                    b.Navigation("Purchases");
+                    b.Navigation("CreatedGames");
+
+                    b.Navigation("CreatedPromotions");
+
+                    b.Navigation("CreatedPurchases");
                 });
 #pragma warning restore 612, 618
         }

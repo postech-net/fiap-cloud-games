@@ -12,7 +12,9 @@ public class User : AuditableEntity
     public DateOnly BirthDate { get; private set; }
     public bool IsBlocked { get; set; } = false;
     public UserRoles Role { get; set; }
-    public ICollection<Purchase> Purchases { get; set; } = [];
+    public ICollection<Purchase> CreatedPurchases { get; set; } = [];
+    public ICollection<Promotion> CreatedPromotions { get; set; } = [];
+    public ICollection<Game> CreatedGames { get; set; } = [];
 
     private User() { }
 

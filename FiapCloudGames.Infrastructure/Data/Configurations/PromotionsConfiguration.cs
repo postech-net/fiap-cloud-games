@@ -1,12 +1,13 @@
 ﻿using FiapCloudGames.Domain.Entities;
+using FiapCloudGames.Infrastructure.Data.Configurations.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FiapCloudGames.Infrastructure.Data.Configurations;
 
-public class PromotionsConfiguration : IEntityTypeConfiguration<Promotion>
+public class PromotionsConfiguration : AuditableEntityConfiguration<Promotion>
 {
-    public void Configure(EntityTypeBuilder<Promotion> builder)
+    protected override void OnEntityBuild(EntityTypeBuilder<Promotion> builder)
     {
         builder.ToTable("Promotions");
 

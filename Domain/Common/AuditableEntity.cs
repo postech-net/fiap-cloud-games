@@ -1,9 +1,13 @@
-﻿namespace FiapCloudGames.Domain.Common;
+﻿using FiapCloudGames.Domain.Entities;
+
+namespace FiapCloudGames.Domain.Common;
 
 public class AuditableEntity : BaseEntity
 {
-    public string? CreatedBy { get; set; }
+    public long CreatedByUserId { get; set; }
+    public required User CreatedByUser { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
-    public string? UpdateBy { get; set; }
+    public long UpdateById { get; set; }
+    public required User UpdateByUser { get; set; }
     public DateTimeOffset? UpdateAt { get; set; }
 }

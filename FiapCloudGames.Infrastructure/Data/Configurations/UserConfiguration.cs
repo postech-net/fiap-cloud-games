@@ -1,13 +1,14 @@
 ﻿using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Enums;
+using FiapCloudGames.Infrastructure.Data.Configurations.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FiapCloudGames.Infrastructure.Data.Configurations;
 
-public class UserConfiguration : IEntityTypeConfiguration<User>
+public class UserConfiguration : AuditableEntityConfiguration<User>
 {
-    public void Configure(EntityTypeBuilder<User> builder)
+    protected override void OnEntityBuild(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("Users");
 

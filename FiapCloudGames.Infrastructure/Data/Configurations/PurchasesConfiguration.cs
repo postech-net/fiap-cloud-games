@@ -1,21 +1,19 @@
 ﻿using FiapCloudGames.Domain.Entities;
+using FiapCloudGames.Infrastructure.Data.Configurations.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FiapCloudGames.Infrastructure.Data.Configurations;
 
-public class PurchasesConfiguration : IEntityTypeConfiguration<Purchase>
+public class PurchasesConfiguration : AuditableEntityConfiguration<Purchase>
 {
-    public void Configure(EntityTypeBuilder<Purchase> builder)
+    protected override void OnEntityBuild(EntityTypeBuilder<Purchase> builder)
     {
         builder.ToTable("Purchases");
 
         builder.HasKey(p => p.Id);
 
         builder.Property(p => p.GameId)
-            .IsRequired();
-
-        builder.Property(p => p.UserId)
             .IsRequired();
 
         builder.Property(p => p.Price)
@@ -33,17 +31,12 @@ public class PurchasesConfiguration : IEntityTypeConfiguration<Purchase>
             .HasForeignKey(p => p.GameId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(p => p.User)
-            .WithMany(u => u.Purchases)
-            .HasForeignKey(p => p.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasOne(p => p.Promotion)
             .WithMany(p => p.Purchases)
             .HasForeignKey(p => p.PromotionId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasIndex(p => new { p.UserId, p.GameId })
+        builder.HasIndex(p => new { p.GameId })
             .IsUnique();
     }
 }

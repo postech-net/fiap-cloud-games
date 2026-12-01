@@ -1,7 +1,6 @@
-﻿using FiapCloudGames.Infrastructure.Data.Persistence;
-using FiapCloudGames.Application.Interfaces;
+﻿using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Infrastructure.Authentication;
-using FiapCloudGames.Infrastructure.Persistence;
+using FiapCloudGames.Infrastructure.Data.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
