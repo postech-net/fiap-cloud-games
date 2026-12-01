@@ -2,8 +2,8 @@
 
 public class AuditableEntity : BaseEntity
 {
-    public string? CreatedBy { get; set; }
-    public DateTimeOffset CreatedAt { get; set; }
-    public string? UpdateBy { get; set; }
-    public DateTimeOffset? UpdateAt { get; set; }
+    public string? CreatedBy { get; private set; }
+    public DateTimeOffset CreatedAt { get; protected set; }
+    public string? UpdateBy { get; private set; }
+    public DateTimeOffset? UpdateAt { get; private set; }
 }

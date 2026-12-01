@@ -1,28 +1,24 @@
 using FiapCloudGames.Application.DependencyInjection;
-using FiapCloudGames.Infrastructure;
 using FiapCloudGames.Infrastructure.Authentication;
+using FiapCloudGames.Infrastructure.Data.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using FiapCloudGames.Infrastructure.Data.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Services
 builder.Services.AddControllers();
 
 builder.Services.AddApplicationDependencyInjection();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 
-// JWT Settings
 var jwtSettings = builder.Configuration
     .GetSection("JwtSettings")
     .Get<JwtSettings>()
     ?? throw new InvalidOperationException("JwtSettings not found in configuration");
 
-// Authentication
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -52,14 +48,9 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Gestão Financeira API",
+        Title = "Fiap Cloud Games API",
         Version = "v1",
-        Description = "API para gerenciamento de despesas e receitas.",
-        Contact = new OpenApiContact
-        {
-            Name = "Equipe Acadêmica",
-            Email = "contato@fiap.com.br"
-        }
+        Description = "API para gerenciamento de plataforma de jogos."
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
