@@ -19,12 +19,12 @@ public class GamesController(IGameService gameService) : ControllerBase
         return Ok(games);
     }
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{uuid:guid}")]
     [Authorize]
-    public async Task<IActionResult> GerUserByExternalId([FromRoute] long id, CancellationToken cancellationToken)
+    public async Task<IActionResult> GerUserByExternalId([FromRoute] Guid uuid, CancellationToken cancellationToken)
     {
-        var games = await gameService.GetByIdAsync(id, cancellationToken);
-        return Ok(games);
+        var games = await gameService.GetByIdAsync(uuid, cancellationToken);
+        return Ok(games.Value);
     }
 
     [HttpPost()]
@@ -32,14 +32,14 @@ public class GamesController(IGameService gameService) : ControllerBase
     public async Task<IActionResult> CreateGame([FromBody] CreateGameRequestDTO request, CancellationToken cancellationToken)
     {
         var games = await gameService.CreateAsync(request, cancellationToken);
-        return CreatedAtAction(nameof(GerUserByExternalId), new { id = games.Value!.Id }, games);
+        return Created(nameof(games.Value), games);
     }
 
-    [HttpPut("{id:long}")]
+    [HttpPut("{uuid:Guid}")]
     [Authorize(Roles = nameof(UserRoles.Admin))]
-    public async Task<IActionResult> UpdateGame([FromRoute] long id, [FromBody] UpdateGameRequestDTO request, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateGame([FromRoute] Guid uuid, [FromBody] UpdateGameRequestDTO request, CancellationToken cancellationToken)
     {
-        var game = await gameService.UpdateAsync(id, request, cancellationToken);
+        var game = await gameService.UpdateAsync(uuid, request, cancellationToken);
         return Ok(game.Value);
     }
 }

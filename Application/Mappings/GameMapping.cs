@@ -6,7 +6,7 @@ namespace FiapCloudGames.Application.Mappings;
 public static class GameMapping
 {
     public static GameResponseDto ToResponse(this Game game) => new(
-        game.Id,
+        game.ExternalId,
         game.Name,
         game.Price,
         game.LaunchAt,

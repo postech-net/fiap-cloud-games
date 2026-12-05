@@ -19,6 +19,6 @@ public class GameRepository(AppDbContext dbContext) : IGameRepository
     public async Task UpdateAsync(Game game, CancellationToken cancellationToken = default) =>
         dbContext.Set<Game>().Update(game);
 
-    public async Task<Game?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
-        => await dbContext.Set<Game>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+    public async Task<Game?> GetByIdAsync(Guid externalId, CancellationToken cancellationToken = default)
+        => await dbContext.Set<Game>().FirstOrDefaultAsync(u => u.ExternalId == externalId, cancellationToken);
 }

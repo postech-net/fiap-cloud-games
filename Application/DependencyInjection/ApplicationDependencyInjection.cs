@@ -15,6 +15,8 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IValidator<UserRequestDto>, UserRequestValidator>();
         services.AddScoped<IValidator<UserUpdateRequest>, UserUpdateRequestValidator>();
+        services.AddScoped<IGameService, GameService>();
+
         return services;
     }
 }

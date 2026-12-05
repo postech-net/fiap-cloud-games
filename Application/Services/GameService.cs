@@ -8,14 +8,14 @@ using FiapCloudGames.Infrastructure.Data.Interfaces;
 
 namespace FiapCloudGames.Application.Services;
 
-public class GameService(IGameRepository gameRepository, IDbRository dbRository) : IGameService
+public class GameService(IGameRepository gameRepository, IDbRepository dbRository) : IGameService
 {
     public Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken cancellationToken = default) =>
         gameRepository.GetAllAsync(cancellationToken);
 
-    public async Task<Result<GameResponseDto>> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+    public async Task<Result<GameResponseDto>> GetByIdAsync(Guid externalId, CancellationToken cancellationToken = default)
     {
-        var game = await gameRepository.GetByIdAsync(id, cancellationToken);
+        var game = await gameRepository.GetByIdAsync(externalId, cancellationToken);
 
         return game is null
             ? throw new NotFoundException(nameof(Game)) : Result<GameResponseDto>.Success(game.ToResponse());
@@ -36,9 +36,9 @@ public class GameService(IGameRepository gameRepository, IDbRository dbRository)
         }
     }
 
-    public async Task<Result<GameResponseDto>> UpdateAsync(long id, UpdateGameRequestDTO request, CancellationToken cancellationToken = default)
+    public async Task<Result<GameResponseDto>> UpdateAsync(Guid externalId, UpdateGameRequestDTO request, CancellationToken cancellationToken = default)
     {
-        var game = await gameRepository.GetByIdAsync(id, cancellationToken)
+        var game = await gameRepository.GetByIdAsync(externalId, cancellationToken)
             ?? throw new NotFoundException(typeof(Game).Name);
 
         try

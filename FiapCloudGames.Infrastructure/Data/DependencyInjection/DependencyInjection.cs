@@ -1,8 +1,9 @@
 ﻿using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Infrastructure.Authentication;
+using FiapCloudGames.Infrastructure.Data.Interceptors;
+using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FiapCloudGames.Infrastructure.Data.Persistence;
 using FiapCloudGames.Infrastructure.Data.Repositories;
-using FiapCloudGames.Infrastructure.Data.Interceptors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IGameRepository, GameRepository>();
+        services.AddScoped<IDbRepository, DbRepository>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
