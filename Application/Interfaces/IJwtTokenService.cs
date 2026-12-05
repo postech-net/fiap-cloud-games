@@ -4,5 +4,5 @@ namespace FiapCloudGames.Application.Interfaces;
 
 public interface IJwtTokenService
 {
-    TokenResponse GenenationToken(long userId, string name, string email, string role);
+    TokenResponse GenenationToken(long userId, Guid externalId, string name, string email, string role);
 }

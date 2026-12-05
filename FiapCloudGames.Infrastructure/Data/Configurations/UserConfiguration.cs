@@ -1,5 +1,6 @@
 ﻿using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Enums;
+using FiapCloudGames.Domain.ValueObjects;
 using FiapCloudGames.Infrastructure.Data.Configurations.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -20,6 +21,9 @@ public class UserConfiguration : AuditableEntityConfiguration<User>
 
         builder.Property(x => x.Email)
             .IsRequired()
+            .HasConversion(
+                email => email.Value,
+                value => EmailAddress.Create(value))
             .HasMaxLength(255);
 
         builder.Property(x => x.PasswordHash)

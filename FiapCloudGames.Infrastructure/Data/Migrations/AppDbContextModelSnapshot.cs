@@ -33,11 +33,14 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("CreatedByUserId")
+                    b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExternalId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -62,7 +65,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("UpdateById")
+                    b.Property<long?>("UpdateById")
                         .HasColumnType("bigint");
 
                     b.Property<long?>("UserId")
@@ -71,6 +74,9 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
 
                     b.HasIndex("Name");
 
@@ -92,11 +98,14 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("CreatedByUserId")
+                    b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExternalId")
+                        .HasColumnType("uuid");
 
                     b.Property<long>("GameId")
                         .HasColumnType("bigint");
@@ -130,7 +139,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("UpdateById")
+                    b.Property<long?>("UpdateById")
                         .HasColumnType("bigint");
 
                     b.Property<long?>("UserId")
@@ -139,6 +148,9 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
 
                     b.HasIndex("GameId");
 
@@ -160,8 +172,11 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("CreatedByUserId")
+                    b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<Guid>("ExternalId")
+                        .HasColumnType("uuid");
 
                     b.Property<long>("GameId")
                         .HasColumnType("bigint");
@@ -179,7 +194,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("UpdateById")
+                    b.Property<long?>("UpdateById")
                         .HasColumnType("bigint");
 
                     b.Property<long?>("UserId")
@@ -188,6 +203,9 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
 
                     b.HasIndex("GameId")
                         .IsUnique();
@@ -215,13 +233,16 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("CreatedByUserId")
+                    b.Property<long?>("CreatedByUserId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("ExternalId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsBlocked")
                         .ValueGeneratedOnAdd()
@@ -246,7 +267,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long>("UpdateById")
+                    b.Property<long?>("UpdateById")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
@@ -254,6 +275,9 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("ExternalId")
                         .IsUnique();
 
                     b.HasIndex("UpdateById");
@@ -266,14 +290,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
                         .WithMany()
                         .HasForeignKey("UpdateById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.User", null)
                         .WithMany("CreatedGames")
@@ -289,8 +311,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.Game", "Game")
                         .WithMany("Promotions")
@@ -301,8 +322,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
                         .WithMany()
                         .HasForeignKey("UpdateById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.User", null)
                         .WithMany("CreatedPromotions")
@@ -320,8 +340,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.Game", "Game")
                         .WithMany("Purchases")
@@ -337,8 +356,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
                         .WithMany()
                         .HasForeignKey("UpdateById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.User", null)
                         .WithMany("CreatedPurchases")
@@ -358,14 +376,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "UpdateByUser")
                         .WithMany()
                         .HasForeignKey("UpdateById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CreatedByUser");
 

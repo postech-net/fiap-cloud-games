@@ -2,6 +2,7 @@
 using FiapCloudGames.Infrastructure.Authentication;
 using FiapCloudGames.Infrastructure.Data.Persistence;
 using FiapCloudGames.Infrastructure.Data.Repositories;
+using FiapCloudGames.Infrastructure.Data.Interceptors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,14 +15,21 @@ public static class DependencyInjection
     {
         services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
         services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IGameRepository, GameRepository>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.AddScoped<AuditingSaveChangesInterceptor>();
 
-        services.AddDbContext<AppDbContext>(options =>
+        services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+        {
+            options.AddInterceptors(
+                serviceProvider.GetRequiredService<AuditingSaveChangesInterceptor>());
+
             options.UseNpgsql(
-                configuration.GetConnectionString("DefaultConnection")
-            ));
+                configuration.GetConnectionString("DefaultConnection"));
+        });
 
         return services;
     }

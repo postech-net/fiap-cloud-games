@@ -6,9 +6,9 @@ namespace FiapCloudGames.Application.Mappings;
 public static class UserMapping
 {
     public static UserResponseDto ToResponse(this User user) => new(
-        user.Id,
+        user.ExternalId,
         user.Name,
-        user.Email,
+        user.Email.Value,
         user.BirthDate,
         user.IsBlocked,
         user.Role,

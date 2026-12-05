@@ -2,5 +2,6 @@
 
 public class BaseEntity
 {
-    public long Id { get; set; }
+    public long Id { get; private set; }
+    public Guid ExternalId { get; private set; } = Guid.NewGuid();
 }
