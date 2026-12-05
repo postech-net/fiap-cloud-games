@@ -18,13 +18,14 @@ public class JwtTokenService : IJwtTokenService
         _jwtSettings = jwtSettings.Value;
     }
 
-    public TokenResponse GenenationToken(long userId, string name, string email, string role)
+    public TokenResponse GenenationToken(long userId, Guid externalId, string name, string email, string role)
     {
         var expiration = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationInMinutes);
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, userId.ToString()),
+            new(JwtRegisteredClaimNames.Sub, externalId.ToString()),
+            new("user_id", userId.ToString()),
             new(JwtRegisteredClaimNames.Name, name),
             new(JwtRegisteredClaimNames.Email, email),
             new(ClaimTypes.Role, role),

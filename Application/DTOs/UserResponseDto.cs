@@ -3,7 +3,7 @@ using FiapCloudGames.Domain.Enums;
 namespace FiapCloudGames.Application.DTOs;
 
 public sealed record UserResponseDto(
-    long Id,
+    Guid ExternalId,
     string Name,
     string Email,
     DateOnly BirthDate,

@@ -1,5 +1,6 @@
 ﻿using FiapCloudGames.Domain.Common;
 using FiapCloudGames.Domain.Enums;
+using FiapCloudGames.Domain.ValueObjects;
 using System.Diagnostics.CodeAnalysis;
 
 namespace FiapCloudGames.Domain.Entities;
@@ -9,7 +10,7 @@ public class User : AuditableEntity
     public const int MaxNameLength = 150;
     public const int MaxEmailLength = 255;
     public string Name { get; private set; } = string.Empty;
-    public string Email { get; private set; } = string.Empty;
+    public EmailAddress Email { get; private set; } = null!;
     public string PasswordHash { get; private set; } = string.Empty;
     public DateOnly BirthDate { get; private set; }
     public bool IsBlocked { get; private set; }
@@ -18,18 +19,13 @@ public class User : AuditableEntity
     public ICollection<Promotion> CreatedPromotions { get; private set; } = [];
     public ICollection<Game> CreatedGames { get; private set; } = [];
 
-    [SetsRequiredMembers]
     private User()
     {
-        CreatedByUser = null!;
-        UpdateByUser = null!;
     }
 
     [SetsRequiredMembers]
     private User(string name, string email, string passwordHash, DateOnly birthDate, UserRoles role)
     {
-        CreatedByUser = this;
-        UpdateByUser = this;
         SetName(name);
         SetEmail(email);
         SetPasswordHash(passwordHash);
@@ -45,7 +41,11 @@ public class User : AuditableEntity
         UserRoles role = UserRoles.User) =>
         new(name, email, passwordHash, birthDate, role);
 
-    public void Update(string name) => SetName(name);
+    public void Update(string name, string passwordHash)
+    {
+        SetName(name);
+        SetPasswordHash(passwordHash);
+    }
 
     public void Block() => IsBlocked = true;
 
@@ -68,13 +68,7 @@ public class User : AuditableEntity
 
     private void SetEmail(string email)
     {
-        var normalizedEmail = (email ?? string.Empty).Trim().ToLowerInvariant();
-        if (normalizedEmail.Length == 0)
-            throw new ArgumentException("E-mail é obrigatório.", nameof(email));
-        if (normalizedEmail.Length > MaxEmailLength || !normalizedEmail.Contains('@'))
-            throw new ArgumentException("E-mail inválido.", nameof(email));
-
-        Email = normalizedEmail;
+        Email = EmailAddress.Create(email);
     }
 
     private void SetPasswordHash(string passwordHash)

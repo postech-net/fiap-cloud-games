@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FiapCloudGames.WebApi.Controllers;
 
+[Authorize(Roles = "User")]
 [ApiController]
 [Route("api/users")]
 public sealed class UsersController(IUserService userService) : ControllerBase
@@ -26,12 +27,33 @@ public sealed class UsersController(IUserService userService) : ControllerBase
         };
     }
 
-    [Authorize]
-    [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<UserResponseDto>>> GetAll(
+    [HttpPut("{externalId:guid}")]
+    public async Task<ActionResult<UserResponseDto>> Update(
+        Guid externalId,
+        UserUpdateRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await userService.GetAllAsync(cancellationToken);
-        return Ok(result.Value);
+        var result = await userService.UpdateAsync(externalId, request, cancellationToken);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+
+        return result.Error!.Code switch
+        {
+            "not_found" => NotFound(new { message = result.Error.Message }),
+            _ => BadRequest(new { message = result.Error.Message })
+        };
+    }
+
+    [HttpGet("{externalId:guid}")]
+    public async Task<ActionResult<UserResponseDto>> GetById(Guid externalId,
+        CancellationToken cancellationToken)
+    {
+        var result = await userService.GetByIdAsync(externalId, cancellationToken);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+
+        return result.Error!.Code == "not_found"
+            ? NotFound(new { message = result.Error.Message })
+            : BadRequest(new { message = result.Error.Message });
     }
 }

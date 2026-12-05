@@ -24,6 +24,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     BirthDate = table.Column<DateOnly>(type: "date", nullable: false),
                     IsBlocked = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     Role = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    ExternalId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedByUserId = table.Column<long>(type: "bigint", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdateById = table.Column<long>(type: "bigint", nullable: false),
@@ -59,6 +60,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     UserId = table.Column<long>(type: "bigint", nullable: true),
+                    ExternalId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedByUserId = table.Column<long>(type: "bigint", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdateById = table.Column<long>(type: "bigint", nullable: false),
@@ -101,6 +103,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     GameId = table.Column<long>(type: "bigint", nullable: false),
                     UserId = table.Column<long>(type: "bigint", nullable: true),
+                    ExternalId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedByUserId = table.Column<long>(type: "bigint", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdateById = table.Column<long>(type: "bigint", nullable: false),
@@ -145,6 +148,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     GameId = table.Column<long>(type: "bigint", nullable: false),
                     PromotionId = table.Column<long>(type: "bigint", nullable: true),
                     UserId = table.Column<long>(type: "bigint", nullable: true),
+                    ExternalId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedByUserId = table.Column<long>(type: "bigint", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdateById = table.Column<long>(type: "bigint", nullable: false),
@@ -190,6 +194,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                 column: "CreatedByUserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Games_ExternalId",
+                table: "Games",
+                column: "ExternalId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Games_Name",
                 table: "Games",
                 column: "Name");
@@ -210,6 +220,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                 column: "CreatedByUserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Promotions_ExternalId",
+                table: "Promotions",
+                column: "ExternalId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Promotions_GameId",
                 table: "Promotions",
                 column: "GameId");
@@ -228,6 +244,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                 name: "IX_Purchases_CreatedByUserId",
                 table: "Purchases",
                 column: "CreatedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Purchases_ExternalId",
+                table: "Purchases",
+                column: "ExternalId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Purchases_GameId",
@@ -259,6 +281,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                 name: "IX_Users_Email",
                 table: "Users",
                 column: "Email",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_ExternalId",
+                table: "Users",
+                column: "ExternalId",
                 unique: true);
 
             migrationBuilder.CreateIndex(

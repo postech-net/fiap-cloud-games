@@ -14,14 +14,21 @@ public class AuditableEntityConfiguration<T> : IEntityTypeConfiguration<T>
         builder.Property(x => x.Id)
             .ValueGeneratedOnAdd();
 
+        builder.Property(x => x.ExternalId)
+            .IsRequired()
+            .ValueGeneratedNever();
+
+        builder.HasIndex(x => x.ExternalId)
+            .IsUnique();
+
         builder.Property(x => x.CreatedByUserId)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 
         builder.Property(x => x.UpdateById)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(x => x.UpdateAt)
             .IsRequired(false);
