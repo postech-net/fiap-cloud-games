@@ -1,5 +1,5 @@
-﻿using FiapCloudGames.Domain.Entities;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
+﻿using FiapCloudGames.Application.Interfaces;
+using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Infrastructure.Data.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,4 +18,7 @@ public class GameRepository(AppDbContext dbContext) : IGameRepository
 
     public async Task UpdateAsync(Game game, CancellationToken cancellationToken = default) =>
         dbContext.Set<Game>().Update(game);
+
+    public async Task<Game?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
+        => await dbContext.Set<Game>().FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
 }
