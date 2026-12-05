@@ -1,7 +1,7 @@
 ﻿namespace FiapCloudGames.Application.DTOs;
 
 public record GameResponseDto(
-long Id,
+Guid ExternalId,
 string Name,
 decimal Price,
 DateTimeOffset LaunchAt,

@@ -1,6 +1,6 @@
 ﻿namespace FiapCloudGames.Infrastructure.Data.Interfaces;
 
-public interface IDbRository
+public interface IDbRepository
 {
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
