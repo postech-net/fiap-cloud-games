@@ -3,15 +3,21 @@ using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Enums;
+using FiapCloudGames.Domain.Entities;
+using FiapCloudGames.Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace FiapCloudGames.Application.Services;
 
-public sealed class AdminUserService(IUserRepository userRepository) : IAdminUserService
+public sealed class AdminUserService(
+    IUserRepository userRepository,
+    ILogger<AdminUserService> logger) : IAdminUserService
 {
     public async Task<Result<IReadOnlyList<UserResponseDto>>> GetAllUsersAsync(
         CancellationToken cancellationToken = default)
     {
         var users = await userRepository.GetAllAsync(cancellationToken);
+        logger.LogInformation("Usuários administrativos consultados com sucesso. Quantidade: {Count}", users.Count);
         return Result<IReadOnlyList<UserResponseDto>>.Success(
             users.Select(user => user.ToResponse()).ToList());
     }
@@ -21,9 +27,10 @@ public sealed class AdminUserService(IUserRepository userRepository) : IAdminUse
         CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByExternalIdAsync(externalId, cancellationToken);
-        return user is null
-            ? Result<UserResponseDto>.Failure("not_found", "Usuário não encontrado.")
-            : Result<UserResponseDto>.Success(user.ToResponse());
+        if (user is null)
+            throw LogUserNotFound(externalId);
+
+        return Result<UserResponseDto>.Success(user.ToResponse());
     }
 
     public Task<Result<UserResponseDto>> BlockAsync(
@@ -43,10 +50,11 @@ public sealed class AdminUserService(IUserRepository userRepository) : IAdminUse
     {
         var user = await userRepository.GetByExternalIdAsync(externalId, cancellationToken);
         if (user is null)
-            return Result<UserResponseDto>.Failure("not_found", "Usuário não encontrado.");
+            throw LogUserNotFound(externalId);
 
         user.ChangeRole(role);
         await userRepository.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Role do usuário alterada com sucesso: {UserId}. Nova role: {Role}", externalId, role);
         return Result<UserResponseDto>.Success(user.ToResponse());
     }
 
@@ -57,7 +65,7 @@ public sealed class AdminUserService(IUserRepository userRepository) : IAdminUse
     {
         var user = await userRepository.GetByExternalIdAsync(externalId, cancellationToken);
         if (user is null)
-            return Result<UserResponseDto>.Failure("not_found", "Usuário não encontrado.");
+            throw LogUserNotFound(externalId);
 
         if (block)
             user.Block();
@@ -65,6 +73,16 @@ public sealed class AdminUserService(IUserRepository userRepository) : IAdminUse
             user.Unblock();
 
         await userRepository.SaveChangesAsync(cancellationToken);
+        logger.LogInformation(
+            "Usuário {UserId} {Action} com sucesso.",
+            externalId,
+            block ? "bloqueado" : "desbloqueado");
         return Result<UserResponseDto>.Success(user.ToResponse());
+    }
+
+    private NotFoundException LogUserNotFound(Guid externalId)
+    {
+        logger.LogWarning("Falha na operação administrativa: usuário não encontrado. {UserId}", externalId);
+        return new NotFoundException(nameof(User));
     }
 }

@@ -4,7 +4,9 @@ using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
+using FiapCloudGames.Domain.Exceptions;
 using FluentValidation;
+using Microsoft.Extensions.Logging;
 
 namespace FiapCloudGames.Application.Services;
 
@@ -13,7 +15,8 @@ public sealed class UserService(
     IPasswordHasher passwordHasher,
     IJwtTokenService jwtTokenService,
     IValidator<UserRequestDto> validator,
-    IValidator<UserUpdateRequest> updateValidator) : IUserService
+    IValidator<UserUpdateRequest> updateValidator,
+    ILogger<UserService> logger) : IUserService
 {
     public async Task<Result<UserResponseDto>> CreateAsync(
         UserRequestDto request,
@@ -27,6 +30,8 @@ public sealed class UserService(
              .Select(e => e.ErrorMessage)
              .ToList();
 
+            logger.LogWarning("Falha na criação de usuário por erro de validação: {Errors}", string.Join(", ", errors));
+
             return Result<UserResponseDto>.Failure(
                 "validation_error",
                 string.Join(", ", errors));
@@ -34,7 +39,10 @@ public sealed class UserService(
 
         var email = request.Email.Trim().ToLowerInvariant();
         if (await userRepository.GetByEmailAsync(email, cancellationToken) is not null)
+        {
+            logger.LogWarning("Falha na criação de usuário: e-mail já cadastrado.");
             return Result<UserResponseDto>.Failure("duplicate_email", "Já existe um usuário com este e-mail.");
+        }
 
         try
         {
@@ -46,10 +54,12 @@ public sealed class UserService(
 
             await userRepository.AddAsync(user, cancellationToken);
             await userRepository.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Usuário criado com sucesso: {UserId}", user.ExternalId);
             return Result<UserResponseDto>.Success(user.ToResponse());
         }
         catch (ArgumentException exception)
         {
+            logger.LogWarning(exception, "Falha na criação de usuário por erro de domínio.");
             return Result<UserResponseDto>.Failure("validation_error", exception.Message);
         }
     }
@@ -64,12 +74,16 @@ public sealed class UserService(
         if (!validatorResult.IsValid)
         {
             var errors = validatorResult.Errors.Select(error => error.ErrorMessage);
+            logger.LogWarning("Falha na atualização de usuário por erro de validação: {Errors}", string.Join(", ", errors));
             return Result<UserResponseDto>.Failure("validation_error", string.Join(", ", errors));
         }
 
         var user = await userRepository.GetByExternalIdAsync(externalId, cancellationToken);
         if (user is null)
-            return Result<UserResponseDto>.Failure("not_found", "Usuário não encontrado.");
+        {
+            logger.LogWarning("Falha na atualização de usuário: usuário não encontrado. {UserId}", externalId);
+            throw new NotFoundException(nameof(User));
+        }
 
         try
         {
@@ -77,10 +91,12 @@ public sealed class UserService(
         }
         catch (ArgumentException exception)
         {
+            logger.LogWarning(exception, "Falha na atualização de usuário por erro de domínio. {UserId}", externalId);
             return Result<UserResponseDto>.Failure("validation_error", exception.Message);
         }
 
         await userRepository.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Usuário atualizado com sucesso: {UserId}", externalId);
         return Result<UserResponseDto>.Success(user.ToResponse());
     }
 
@@ -88,6 +104,7 @@ public sealed class UserService(
         CancellationToken cancellationToken = default)
     {
         var users = await userRepository.GetAllAsync(cancellationToken);
+        logger.LogInformation("Usuários consultados com sucesso. Quantidade: {Count}", users.Count);
         return Result<IReadOnlyList<UserResponseDto>>.Success(
             users.Select(user => user.ToResponse()).ToList());
     }
@@ -97,9 +114,13 @@ public sealed class UserService(
         CancellationToken cancellationToken = default)
     {
         var user = await userRepository.GetByExternalIdAsync(externalId, cancellationToken);
-        return user is null
-            ? Result<UserResponseDto>.Failure("not_found", "Usuário não encontrado.")
-            : Result<UserResponseDto>.Success(user.ToResponse());
+        if (user is null)
+        {
+            logger.LogWarning("Falha na consulta de usuário: usuário não encontrado. {UserId}", externalId);
+            throw new NotFoundException(nameof(User));
+        }
+
+        return Result<UserResponseDto>.Success(user.ToResponse());
     }
 
     public async Task<Result<TokenResponse>> LoginAsync(
@@ -107,14 +128,21 @@ public sealed class UserService(
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+        {
+            logger.LogWarning("Falha de login: credenciais não informadas.");
             return Result<TokenResponse>.Failure("invalid_credentials", "E-mail ou senha inválidos.");
+        }
 
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await userRepository.GetByEmailAsync(email, cancellationToken);
 
         if (user is null || user.IsBlocked || !passwordHasher.Verify(request.Password, user.PasswordHash))
+        {
+            logger.LogWarning("Falha de login para o e-mail informado.");
             return Result<TokenResponse>.Failure("invalid_credentials", "E-mail ou senha inválidos.");
+        }
 
+        logger.LogInformation("Login realizado com sucesso: {UserId}", user.ExternalId);
         return Result<TokenResponse>.Success(jwtTokenService.GenenationToken(
             user.Id,
             user.ExternalId,
