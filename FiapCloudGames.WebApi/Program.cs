@@ -1,11 +1,11 @@
 using FiapCloudGames.Application.DependencyInjection;
-using FiapCloudGames.Infrastructure;
 using FiapCloudGames.Infrastructure.Authentication;
+using FiapCloudGames.Infrastructure.Data.DependencyInjection;
+using FiapCloudGames.WebApi.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-using FiapCloudGames.Infrastructure.Data.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +80,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+app.UseExceptionHandling();
 
 if (app.Environment.IsDevelopment())
 {
