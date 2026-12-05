@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IGameRepository, GameRepository>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 
         services.AddDbContext<AppDbContext>(options =>
