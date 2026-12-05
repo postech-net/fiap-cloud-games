@@ -5,10 +5,15 @@ using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
 using FiapCloudGames.Infrastructure.Data.Interfaces;
+using FluentValidation;
 
 namespace FiapCloudGames.Application.Services;
 
-public class GameService(IGameRepository gameRepository, IDbRepository dbRository) : IGameService
+public class GameService(
+    IGameRepository gameRepository,
+    IDbRepository dbRository,
+    IValidator<CreateGameRequestDTO> createValidator,
+    IValidator<UpdateGameRequestDTO> updateValidator) : IGameService
 {
     public Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken cancellationToken = default) =>
         gameRepository.GetAllAsync(cancellationToken);
@@ -23,6 +28,14 @@ public class GameService(IGameRepository gameRepository, IDbRepository dbRositor
 
     public async Task<Result<GameResponseDto>> CreateAsync(CreateGameRequestDTO request, CancellationToken cancellationToken = default)
     {
+        var validatorResult = await createValidator.ValidateAsync(request, cancellationToken);
+
+        if (!validatorResult.IsValid)
+        {
+            var errors = validatorResult.Errors.Select(error => error.ErrorMessage);
+            return Result<GameResponseDto>.Failure("validation_error", string.Join(", ", errors));
+        }
+
         try
         {
             var game = Game.Create(request.Name, request.Price, request.LaunchAt, request.MinAge);
@@ -38,6 +51,14 @@ public class GameService(IGameRepository gameRepository, IDbRepository dbRositor
 
     public async Task<Result<GameResponseDto>> UpdateAsync(Guid externalId, UpdateGameRequestDTO request, CancellationToken cancellationToken = default)
     {
+        var validatorResult = await updateValidator.ValidateAsync(request, cancellationToken);
+
+        if (!validatorResult.IsValid)
+        {
+            var errors = validatorResult.Errors.Select(error => error.ErrorMessage);
+            return Result<GameResponseDto>.Failure("validation_error", string.Join(", ", errors));
+        }
+
         var game = await gameRepository.GetByIdAsync(externalId, cancellationToken)
             ?? throw new NotFoundException(typeof(Game).Name);
 
