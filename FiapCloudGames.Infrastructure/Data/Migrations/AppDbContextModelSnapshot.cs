@@ -197,9 +197,6 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.Property<long?>("UpdateById")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("UserId")
-                        .HasColumnType("bigint");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
@@ -207,14 +204,12 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                     b.HasIndex("ExternalId")
                         .IsUnique();
 
-                    b.HasIndex("GameId")
-                        .IsUnique();
-
                     b.HasIndex("PromotionId");
 
                     b.HasIndex("UpdateById");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("GameId", "CreatedByUserId")
+                        .IsUnique();
 
                     b.ToTable("Purchases", (string)null);
                 });
@@ -338,7 +333,7 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
             modelBuilder.Entity("FiapCloudGames.Domain.Entities.Purchase", b =>
                 {
                     b.HasOne("FiapCloudGames.Domain.Entities.User", "CreatedByUser")
-                        .WithMany()
+                        .WithMany("CreatedPurchases")
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
@@ -357,10 +352,6 @@ namespace FiapCloudGames.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("UpdateById")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("FiapCloudGames.Domain.Entities.User", null)
-                        .WithMany("CreatedPurchases")
-                        .HasForeignKey("UserId");
 
                     b.Navigation("CreatedByUser");
 
