@@ -28,7 +28,4 @@ public sealed class UserRepository(AppDbContext dbContext) : IUserRepository
 
     public Task AddAsync(User user, CancellationToken cancellationToken = default) =>
         dbContext.Set<User>().AddAsync(user, cancellationToken).AsTask();
-
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        dbContext.SaveChangesAsync(cancellationToken);
 }

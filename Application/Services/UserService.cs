@@ -5,6 +5,7 @@ using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
+using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
 
@@ -12,6 +13,7 @@ namespace FiapCloudGames.Application.Services;
 
 public sealed class UserService(
     IUserRepository userRepository,
+    IDbRepository dbRepository,
     IPasswordHasher passwordHasher,
     IJwtTokenService jwtTokenService,
     IValidator<UserRequestDto> validator,
@@ -53,7 +55,7 @@ public sealed class UserService(
                 request.BirthDate);
 
             await userRepository.AddAsync(user, cancellationToken);
-            await userRepository.SaveChangesAsync(cancellationToken);
+            await dbRepository.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Usuário criado com sucesso: {UserId}", user.ExternalId);
             return Result<UserResponseDto>.Success(user.ToResponse());
         }
@@ -95,7 +97,7 @@ public sealed class UserService(
             return Result<UserResponseDto>.Failure("validation_error", exception.Message);
         }
 
-        await userRepository.SaveChangesAsync(cancellationToken);
+        await dbRepository.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Usuário atualizado com sucesso: {UserId}", externalId);
         return Result<UserResponseDto>.Success(user.ToResponse());
     }
