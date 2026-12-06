@@ -6,11 +6,13 @@ using FiapCloudGames.Domain.Enums;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
 using Microsoft.Extensions.Logging;
+using FiapCloudGames.Infrastructure.Data.Interfaces;
 
 namespace FiapCloudGames.Application.Services;
 
 public sealed class AdminUserService(
     IUserRepository userRepository,
+    IDbRepository dbRepository,
     ILogger<AdminUserService> logger) : IAdminUserService
 {
     public async Task<Result<IReadOnlyList<UserResponseDto>>> GetAllUsersAsync(
@@ -53,7 +55,7 @@ public sealed class AdminUserService(
             throw LogUserNotFound(externalId);
 
         user.ChangeRole(role);
-        await userRepository.SaveChangesAsync(cancellationToken);
+        await dbRepository.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Role do usuário alterada com sucesso: {UserId}. Nova role: {Role}", externalId, role);
         return Result<UserResponseDto>.Success(user.ToResponse());
     }
@@ -72,7 +74,7 @@ public sealed class AdminUserService(
         else
             user.Unblock();
 
-        await userRepository.SaveChangesAsync(cancellationToken);
+        await dbRepository.SaveChangesAsync(cancellationToken);
         logger.LogInformation(
             "Usuário {UserId} {Action} com sucesso.",
             externalId,
