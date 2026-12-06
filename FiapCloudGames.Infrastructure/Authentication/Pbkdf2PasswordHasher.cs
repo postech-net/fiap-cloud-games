@@ -1,9 +1,10 @@
 using System.Security.Cryptography;
 using FiapCloudGames.Application.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace FiapCloudGames.Infrastructure.Authentication;
 
-public sealed class Pbkdf2PasswordHasher : IPasswordHasher
+public sealed class Pbkdf2PasswordHasher(ILogger<Pbkdf2PasswordHasher> logger) : IPasswordHasher
 {
     private const int Iterations = 100_000;
     private const int SaltSize = 16;
@@ -41,8 +42,9 @@ public sealed class Pbkdf2PasswordHasher : IPasswordHasher
 
             return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
         }
-        catch (FormatException)
+        catch (FormatException exception)
         {
+            logger.LogWarning(exception, "Hash de senha possui formato inválido.");
             return false;
         }
     }
