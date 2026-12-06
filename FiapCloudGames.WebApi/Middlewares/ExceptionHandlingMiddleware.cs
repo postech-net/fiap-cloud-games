@@ -1,5 +1,4 @@
-﻿
-using FiapCloudGames.Domain.Exceptions;
+﻿using FiapCloudGames.Domain.Exceptions;
 using System.Net;
 using System.Text.Json;
 
@@ -43,8 +42,13 @@ public class ExceptionHandlingMiddleware(
             ),
 
             UnauthorizedAccessException => (
-                HttpStatusCode.Forbidden,
-                "Access denied."
+                HttpStatusCode.Unauthorized,
+                exception.Message
+            ),
+
+            ConflictException => (
+                HttpStatusCode.Conflict,
+                exception.Message
             ),
 
             NotFoundException => (

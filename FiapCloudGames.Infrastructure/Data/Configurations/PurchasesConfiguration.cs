@@ -36,7 +36,12 @@ public class PurchasesConfiguration : AuditableEntityConfiguration<Purchase>
             .HasForeignKey(p => p.PromotionId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasIndex(p => new { p.GameId })
+        builder.HasOne(p => p.CreatedByUser)
+            .WithMany(user => user.CreatedPurchases)
+            .HasForeignKey(p => p.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(p => new { p.GameId, p.CreatedByUserId })
             .IsUnique();
     }
 }

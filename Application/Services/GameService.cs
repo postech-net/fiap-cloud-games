@@ -6,6 +6,7 @@ using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
 using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FluentValidation;
+using Microsoft.Extensions.Logging;
 
 namespace FiapCloudGames.Application.Services;
 
@@ -13,7 +14,8 @@ public class GameService(
     IGameRepository gameRepository,
     IDbRepository dbRository,
     IValidator<CreateGameRequestDTO> createValidator,
-    IValidator<UpdateGameRequestDTO> updateValidator) : IGameService
+    IValidator<UpdateGameRequestDTO> updateValidator,
+    ILogger<GameService> logger) : IGameService
 {
     public Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken cancellationToken = default) =>
         gameRepository.GetAllAsync(cancellationToken);
@@ -45,6 +47,7 @@ public class GameService(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "Erro ao criar o game: {GameName}", request.Name);
             throw new BusinessException($"Criação de Game falhou com erro: {ex.Message}");
         }
     }
@@ -70,6 +73,7 @@ public class GameService(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, "Erro ao atualizar o game com ID externo: {ExternalId}", externalId);
             throw new BusinessException($"Atualização de Game falhou com erro: {ex.Message}");
         }
     }
