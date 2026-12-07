@@ -1,0 +1,613 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Length 3951 >>
+stream
+BT
+/F1 9 Tf
+45 790 Td
+11 TL
+(Relatorio de Auditoria  FIAP Cloud Games) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Escopo: analise estatica da solucao FiapCloudGames contra o Tech Challenge da Fase 1.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Data da analise: 2026-02-13) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Target atual identificado: .NET 10 \(net10.0\) em todos os projetos.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Resultado da compilacao: aprovado.) Tj
+0 -11 Td
+(1. Resumo executivo) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(A solucao ja possui uma base funcional para o MVP: monolito organizado em projetos de Dominio,) Tj
+0 -11 Td
+(Aplicacao, Infraestrutura e Web API; persistencia com Entity Framework Core/PostgreSQL e migrations;) Tj
+0 -11 Td
+(autenticacao JWT; autorizacao por papel; endpoints para usuarios, jogos, promocoes e compras;) Tj
+0 -11 Td
+(validators para varios requests; middleware de excecoes e logging.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(O projeto ainda nao esta pronto para ser apresentado como totalmente aderente ao Tech Challenge. As) Tj
+0 -11 Td
+(maiores pendencias sao a ausencia de testes automatizados, a ausencia de documentacao DDD/Event) Tj
+0 -11 Td
+(Storming e README de entrega, validacoes incompletas de usuario, inconsistencia na politica de erros) Tj
+0 -11 Td
+(e uma linguagem ubiqua/nomenclatura que mistura padroes em portugues e ingles e diferentes) Tj
+0 -11 Td
+(convencoes de DTO/identificadores.) Tj
+0 -11 Td
+(Classificacao geral) Tj
+0 -11 Td
+(- Base tecnica: boa, com build aprovado.) Tj
+0 -11 Td
+(- Aderencia funcional: parcial; o fluxo principal esta presente, mas ha gaps de validacao e) Tj
+0 -11 Td
+(padronizacao.) Tj
+0 -11 Td
+(- Qualidade exigida pelo desafio: insuficiente enquanto testes e evidencias de TDD/BDD nao forem) Tj
+0 -11 Td
+(adicionados.) Tj
+0 -11 Td
+(- DDD: parcial; ha entidades e algumas invariantes, mas as regras de promocao/compra estao) Tj
+0 -11 Td
+(concentradas em Application e a documentacao de Event Storming nao foi encontrada.) Tj
+0 -11 Td
+(- Consistencia de linguagem: precisa de uma rodada de padronizacao antes da entrega.) Tj
+0 -11 Td
+(2. Matriz de requisitos do Tech Challenge) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(  Requisito   Situacao   Evidencia / pendencia) Tj
+0 -11 Td
+( --- --- ---) Tj
+0 -11 Td
+(  Cadastro de usuario com nome, e-mail e senha   Parcialmente atendido) Tj
+0 -11 Td
+(Application/DTOs/UserRequestDto.cs possui os campos e tambem BirthDate. O validator valida e-mail e) Tj
+0 -11 Td
+(senha, mas nao valida explicitamente nome e data de nascimento.) Tj
+0 -11 Td
+(  Validacao de e-mail   Atendido   Application/Validators/UserRequestValidator.cs usa) Tj
+0 -11 Td
+(EmailAddress.IsValid.) Tj
+0 -11 Td
+(  Senha segura   Atendido   UserRequestValidator usa PasswordPolicy.Validate; confirmar testes das) Tj
+0 -11 Td
+(regras.) Tj
+0 -11 Td
+(  Autenticacao JWT   Atendido   Program.cs configura JwtBearer; JwtTokenService existe na) Tj
+0 -11 Td
+(Infraestrutura.) Tj
+0 -11 Td
+(  Usuario e administrador   Parcialmente atendido   Controllers usam roles, mas ha strings literais) Tj
+0 -11 Td
+(\("User", "Admin"\) em vez de nameof\(UserRoles.User/Admin\) em alguns pontos.) Tj
+0 -11 Td
+(  Administrador cadastra jogos   Atendido   GamesController possui POST protegido por role Admin.) Tj
+0 -11 Td
+(  Administrador administra usuarios   Atendido   AdminUsersController possui consulta, bloqueio,) Tj
+0 -11 Td
+(desbloqueio e alteracao de role.) Tj
+0 -11 Td
+(  Administrador cria promocoes   Atendido   PromotionsController possui POST/PUT/DELETE protegido) Tj
+0 -11 Td
+(por Admin.) Tj
+0 -11 Td
+(  Biblioteca de jogos adquiridos   Parcialmente atendido   PurchaseService.GetMyPurchasesAsync lista) Tj
+0 -11 Td
+(compras do usuario; nao ha uma abstracao denominada Library/GameLibrary, embora o comportamento) Tj
+0 -11 Td
+(exista.) Tj
+0 -11 Td
+(  Monolito   Atendido   Um Web API com camadas Application, Domain e Infrastructure.) Tj
+0 -11 Td
+(  EF Core   Atendido   AppDbContext, configuracoes e repositorios na Infraestrutura.) Tj
+0 -11 Td
+ET
+endstream
+endobj
+3 0 obj
+<< /Length 4831 >>
+stream
+BT
+/F1 9 Tf
+45 790 Td
+11 TL
+(  Migrations   Atendido   Existem migrations em FiapCloudGames.Infrastructure/Data/Migrations.) Tj
+0 -11 Td
+(  Middleware de erros   Parcialmente atendido   Existe ExceptionHandlingMiddleware, porem o projeto) Tj
+0 -11 Td
+(mistura exceptions proprias, UnauthorizedAccessException, Result e conversoes manuais nos) Tj
+0 -11 Td
+(controllers.) Tj
+0 -11 Td
+(  Logs estruturados   Atendido   RequestLoggingMiddleware e logs com templates estruturados nos) Tj
+0 -11 Td
+(servicos.) Tj
+0 -11 Td
+(  Swagger   Parcialmente atendido   Swagger esta configurado em Program.cs, mas o titulo e Gestao) Tj
+0 -11 Td
+(Financeira API e a descricao fala de despesas/receitas, evidencia de copia de outro dominio.) Tj
+0 -11 Td
+(  Testes unitarios   Pendente   Nao foi encontrado projeto, arquivo ou diretorio de testes.) Tj
+0 -11 Td
+(  TDD/BDD em ao menos um modulo   Pendente   Nao ha evidencia de testes que demonstre TDD/BDD.) Tj
+0 -11 Td
+(  Event Storming de criacao de jogos e usuarios   Pendente   Nao foi encontrada documentacao) Tj
+0 -11 Td
+(correspondente na pasta Documentacao.) Tj
+0 -11 Td
+(  README completo   Pendente   Nao foi encontrado README.md no repositorio.) Tj
+0 -11 Td
+(  Entrega PDF/TXT   Pendente antes deste relatorio   Este relatorio passa a fornecer uma evidencia) Tj
+0 -11 Td
+(tecnica, mas ainda faltam dados do grupo, participantes, links da documentacao, repositorio e video.) Tj
+0 -11 Td
+(  .NET 8 solicitado no enunciado   Divergente   Todos os projetos usam net10.0. E uma decisao valida) Tj
+0 -11 Td
+(apenas se o curso aceitar a atualizacao; caso contrario, deve-se alinhar para .NET 8.) Tj
+0 -11 Td
+(Itens opcionais nao avaliados como bloqueadores) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(MongoDB, Dapper e GraphQL sao opcionais no enunciado. A ausencia deles nao deve ser tratada como) Tj
+0 -11 Td
+(pendencia obrigatoria.) Tj
+0 -11 Td
+(3. Arquitetura e DDD) Tj
+0 -11 Td
+(Pontos positivos) Tj
+0 -11 Td
+(- Separacao clara entre Domain, Application, FiapCloudGames.Infrastructure e FiapCloudGames.WebApi.) Tj
+0 -11 Td
+(- Entidades User e Game possuem metodos de criacao/atualizacao e protegem parte de suas invariantes.) Tj
+0 -11 Td
+(- Value Object EmailAddress e regra de dominio PasswordPolicy sao boas escolhas para representar) Tj
+0 -11 Td
+(conceitos do dominio.) Tj
+0 -11 Td
+(- Repositorios sao abstraidos por interfaces e implementados na Infraestrutura.) Tj
+0 -11 Td
+(- Migrations, configuracoes EF Core e interceptor de auditoria estao isolados na Infraestrutura.) Tj
+0 -11 Td
+(Pontos que reduzem a aderencia a Clean Architecture) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Application/Interfaces/IDbRepository.cs esta fisicamente na Application, mas declara o namespace) Tj
+0 -11 Td
+(FiapCloudGames.Infrastructure.Data.Interfaces. Os servicos da Application precisam importar um) Tj
+0 -11 Td
+(namespace da Infraestrutura. O contrato deve pertencer semanticamente a Application, por exemplo) Tj
+0 -11 Td
+(FiapCloudGames.Application.Interfaces, e a implementacao deve permanecer na Infraestrutura.) Tj
+0 -11 Td
+(2. Regras relevantes de promocao e compra estao no PromotionService e PurchaseService, enquanto) Tj
+0 -11 Td
+(Promotion e Purchase sao entidades predominantemente anemicas, com setters publicos. Para DDD mais) Tj
+0 -11 Td
+(consistente, invariantes como preco promocional, periodo e criacao da compra devem ser protegidas) Tj
+0 -11 Td
+(por metodos/fabricas no dominio.) Tj
+0 -11 Td
+(3. GameService captura Exception generica e cria BusinessException com ex.Message. Isso mistura) Tj
+0 -11 Td
+(falha tecnica com regra de negocio e pode expor detalhes internos. Deve capturar apenas excecoes) Tj
+0 -11 Td
+(esperadas ou deixar o middleware tratar falhas inesperadas.) Tj
+0 -11 Td
+(4. Os controllers alternam entre retornar Result, converter codigos manualmente e lancar) Tj
+0 -11 Td
+(BusinessException diretamente. A politica de erro deve ser centralizada.) Tj
+0 -11 Td
+(5. A documentacao de Event Storming nao esta versionada no repositorio. Para a entrega, devem) Tj
+0 -11 Td
+(existir pelo menos os fluxos de criacao de usuario e criacao de jogo, com comandos, eventos, regras) Tj
+0 -11 Td
+(e atores.) Tj
+0 -11 Td
+(4. Linguagem ubiqua) Tj
+0 -11 Td
+(Termos coerentes ja presentes) Tj
+0 -11 Td
+(- User, Game, Promotion e Purchase aparecem como entidades, servicos, repositorios e respostas.) Tj
+0 -11 Td
+(- ExternalId representa o identificador publico e Id o identificador interno nas entidades.) Tj
+0 -11 Td
+(- CreatedAt, PurchasedAt, StartDate e EndDate comunicam conceitos de tempo de forma compreensivel.) Tj
+0 -11 Td
+(Misturas que precisam ser resolvidas) Tj
+0 -11 Td
+(- O dominio usa nomes em ingles \(Game, Promotion, Purchase, ExternalId\), mas mensagens, logs e) Tj
+0 -11 Td
+(alguns conceitos de API estao em portugues. Isso nao e necessariamente errado, porem deve ser uma) Tj
+0 -11 Td
+ET
+endstream
+endobj
+4 0 obj
+<< /Length 3950 >>
+stream
+BT
+/F1 9 Tf
+45 790 Td
+11 TL
+(decisao explicita: codigo e contratos em ingles, mensagens para o consumidor em portugues, ou tudo) Tj
+0 -11 Td
+(em portugues. O estado atual nao e uniforme.) Tj
+0 -11 Td
+(- GameService usa mensagens como Criacao de Game falhou, enquanto o termo de dominio e Game e os) Tj
+0 -11 Td
+(demais servicos usam jogo nas mensagens. Escolher Game ou Jogo e aplicar de forma consistente.) Tj
+0 -11 Td
+(- O caso de uso de compra e chamado PurchaseAsync, enquanto criacao e atualizacao nos demais) Tj
+0 -11 Td
+(servicos usam CreateAsync e UpdateAsync. Recomenda-se CreateAsync para manter o padrao de comandos,) Tj
+0 -11 Td
+(ou PurchaseGameAsync se a intencao for nomear explicitamente o comportamento de negocio.) Tj
+0 -11 Td
+(- A resposta de compra expoe OriginalPrice, enquanto a promocao e a entidade usam OldPrice. Deve) Tj
+0 -11 Td
+(existir um unico termo de negocio, preferencialmente OriginalPrice se esse for o significado exposto) Tj
+0 -11 Td
+(ao cliente.) Tj
+0 -11 Td
+(- A biblioteca do usuario aparece como compras \(Purchase\) e nao como um conceito explicito de) Tj
+0 -11 Td
+(dominio \(GameLibrary\). Para a Fase 1 isso pode funcionar, mas vale documentar que a biblioteca e a) Tj
+0 -11 Td
+(colecao de jogos adquiridos, evitando ambiguidade futura.) Tj
+0 -11 Td
+(5. Padronizacao de DTOs, requests e responses) Tj
+0 -11 Td
+(Inconsistencias encontradas) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Sufixo DTO versus Dto) Tj
+0 -11 Td
+(- CreateGameRequestDTO e UpdateGameRequestDTO usam DTO.) Tj
+0 -11 Td
+(- CreatePromotionRequestDto, UpdatePromotionRequestDto, CreatePurchaseRequestDto e UserRequestDto) Tj
+0 -11 Td
+(usam Dto.) Tj
+0 -11 Td
+(- Recomendacao: adotar Dto em todos os tipos, por exemplo CreateGameRequestDto.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(2. Ordem dos termos no nome) Tj
+0 -11 Td
+(- UserRequestDto e UserUpdateRequest representam requests, mas usam ordens diferentes.) Tj
+0 -11 Td
+(- LoginRequest e ChangeUserRoleRequest nao possuem o sufixo Dto.) Tj
+0 -11 Td
+(- Recomendacao: usar uma convencao unica: CreateUserRequest, UpdateUserRequest, LoginRequest,) Tj
+0 -11 Td
+(ChangeUserRoleRequest, e reservar Response para saidas. Se o time optar por marcar DTO) Tj
+0 -11 Td
+(explicitamente, aplicar Dto em todos.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(3. Records e estilo de declaracao) Tj
+0 -11 Td
+(- Alguns records sao sealed, outros nao.) Tj
+0 -11 Td
+(- CreateGameRequestDTO possui corpo vazio desnecessario.) Tj
+0 -11 Td
+(- LoginRequest usa namespace com bloco, enquanto os demais usam file-scoped namespace.) Tj
+0 -11 Td
+(- Recomendacao: records de transporte public sealed record, file-scoped namespace e sem corpo vazio.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(4. Identificadores publicos) Tj
+0 -11 Td
+(- Controllers alternam id, uuid e externalId para o mesmo conceito.) Tj
+0 -11 Td
+(- Requests usam GameId como Guid, enquanto entidades/repositorios usam GameId como long interno e) Tj
+0 -11 Td
+(ExternalId como Guid publico.) Tj
+0 -11 Td
+(- Recomendacao: requests e rotas publicas devem usar GameExternalId/PromotionExternalId, ou uma) Tj
+0 -11 Td
+(convencao de API consistente \(externalId\). Nao usar GameId para um GUID quando o dominio reserva Id) Tj
+0 -11 Td
+(para o valor interno.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(5. Tipos de data) Tj
+0 -11 Td
+(- Respostas misturam DateTime, DateTimeOffset e entidades com ambos.) Tj
+0 -11 Td
+(- Recomendacao: padronizar instantes de API em DateTimeOffset e datas civis em DateOnly; documentar) Tj
+0 -11 Td
+(conversao UTC.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(6. Rotas e parametros) Tj
+0 -11 Td
+(- GamesController usa uuid e possui o metodo GerUserByExternalId, com typo e nome de usuario em um) Tj
+0 -11 Td
+(controller de jogos.) Tj
+0 -11 Td
+(- Promotions usa id, users usa externalId e games usa uuid.) Tj
+0 -11 Td
+(- Recomendacao: usar externalId em todos os controllers e corrigir nomes de metodos para o recurso) Tj
+0 -11 Td
+(correto.) Tj
+0 -11 Td
+(6. Exceptions, Result e tratamento de erros) Tj
+0 -11 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Length 4166 >>
+stream
+BT
+/F1 9 Tf
+45 790 Td
+11 TL
+(Situacao atual) Tj
+0 -11 Td
+(- Existem BusinessException, ConflictException, NotFoundException e UnauthorizedException no) Tj
+0 -11 Td
+(dominio.) Tj
+0 -11 Td
+(- O middleware reconhece BusinessException, ConflictException, NotFoundException e) Tj
+0 -11 Td
+(UnauthorizedAccessException.) Tj
+0 -11 Td
+(- UnauthorizedException existe, mas PurchaseService lanca UnauthorizedAccessException. Ha duas) Tj
+0 -11 Td
+(representacoes para o mesmo conceito.) Tj
+0 -11 Td
+(- NotFoundException retorna mensagem em ingles \(was not found\), enquanto a maioria das mensagens) Tj
+0 -11 Td
+(esta em portugues.) Tj
+0 -11 Td
+(- BusinessException e NotFoundException nao sao sealed, enquanto outras exceptions sao; o padrao de) Tj
+0 -11 Td
+(declaracao e inconsistente.) Tj
+0 -11 Td
+(- Result<T> existe, mas varios servicos lancam exceptions e outros retornam Result.Failure.) Tj
+0 -11 Td
+(Controllers precisam conhecer codigos como duplicate_email e not_found e, em compras, transformam um) Tj
+0 -11 Td
+(resultado em exception.) Tj
+0 -11 Td
+(- GameService captura qualquer Exception, embrulha a mensagem e usa o termo Game em portugues) Tj
+0 -11 Td
+(misturado.) Tj
+0 -11 Td
+(Padrao recomendado) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Adotar uma unica estrategia para o MVP:) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Servicos retornam Result<T> para erros de negocio esperados, ou lancam exceptions de dominio de) Tj
+0 -11 Td
+(forma consistente; nao misturar os dois no mesmo fluxo.) Tj
+0 -11 Td
+(2. O middleware converte exceptions conhecidas em ProblemDetails ou em um envelope de erro unico.) Tj
+0 -11 Td
+(3. Usar apenas UnauthorizedException do dominio, ou apenas UnauthorizedAccessException; para a) Tj
+0 -11 Td
+(arquitetura atual, recomenda-se a exception propria com mapeamento centralizado.) Tj
+0 -11 Td
+(4. Padronizar codigos: validation_error, not_found, conflict, unauthorized, business_rule.) Tj
+0 -11 Td
+(5. Nao retornar ex.Message de excecoes genericas ao cliente.) Tj
+0 -11 Td
+(6. Usar mensagens de API em um idioma unico e estavel; recomenda-se portugues neste projeto) Tj
+0 -11 Td
+(academico, com nomes de codigo em ingles.) Tj
+0 -11 Td
+(7. Pendencias priorizadas) Tj
+0 -11 Td
+(P0  Bloqueadoras da entrega) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Criar projeto de testes unitarios e cobrir PasswordPolicy, EmailAddress, validators,) Tj
+0 -11 Td
+(criacao/atualizacao de Game, regras de promocao e compra duplicada.) Tj
+0 -11 Td
+(2. Demonstrar TDD/BDD em pelo menos um modulo, preferencialmente validators ou criacao de usuario.) Tj
+0 -11 Td
+(3. Criar e versionar README com objetivo, arquitetura, requisitos, configuracao do banco,) Tj
+0 -11 Td
+(migrations, execucao, autenticacao, usuarios de demonstracao e endpoints.) Tj
+0 -11 Td
+(4. Versionar documentacao DDD/Event Storming para criacao de usuario e jogo.) Tj
+0 -11 Td
+(5. Corrigir o Swagger para apresentar FCG, jogos, usuarios, promocoes e compras, removendo o texto) Tj
+0 -11 Td
+(de Gestao Financeira.) Tj
+0 -11 Td
+(P1  Qualidade e consistencia funcional) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Completar UserRequestValidator com nome e data de nascimento e revisar o fluxo de atualizacao.) Tj
+0 -11 Td
+(2. Unificar o tratamento de erros entre Result, controllers e middleware.) Tj
+0 -11 Td
+(3. Unificar UnauthorizedException/UnauthorizedAccessException e mensagens de NotFoundException.) Tj
+0 -11 Td
+(4. Corrigir IDbRepository para permanecer semanticamente na Application e remover a dependencia) Tj
+0 -11 Td
+(nominal da Application em Infrastructure.) Tj
+0 -11 Td
+(5. Corrigir inconsistencias de identificadores \(id, uuid, externalId, GameId GUID versus long\).) Tj
+0 -11 Td
+(6. Padronizar DTOs \(Dto ou nenhum sufixo, mas nao ambos\), records, namespaces e nomes de requests.) Tj
+0 -11 Td
+(7. Avaliar encapsulamento de Promotion e Purchase para mover invariantes ao dominio.) Tj
+0 -11 Td
+(P2  Organizacao e apresentacao) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(1. Padronizar DateTimeOffset nas respostas de instantes.) Tj
+0 -11 Td
+(2. Renomear OriginalPrice/OldPrice conforme o termo escolhido no glossario.) Tj
+0 -11 Td
+(3. Renomear PurchaseAsync ou documentar explicitamente que ele e o caso de uso de aquisicao.) Tj
+0 -11 Td
+ET
+endstream
+endobj
+6 0 obj
+<< /Length 2466 >>
+stream
+BT
+/F1 9 Tf
+45 790 Td
+11 TL
+(4. Remover arquivos temporarios como FiapCloudGames.Infrastructure.csproj.Backup.tmp.) Tj
+0 -11 Td
+(5. Adicionar health check, exemplos de requests e colecao HTTP/Postman como apoio a demonstracao.) Tj
+0 -11 Td
+(6. Confirmar se o curso aceita .NET 10; caso nao aceite, alinhar os projetos para .NET 8.) Tj
+0 -11 Td
+(8. Convencao ubiqua sugerida) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(  Conceito   Termo recomendado) Tj
+0 -11 Td
+( --- ---) Tj
+0 -11 Td
+(  Usuario   User) Tj
+0 -11 Td
+(  Jogo   Game) Tj
+0 -11 Td
+(  Promocao   Promotion) Tj
+0 -11 Td
+(  Compra/aquisicao   Purchase) Tj
+0 -11 Td
+(  Biblioteca de jogos adquiridos   GameLibrary na documentacao; implementacao pode continuar baseada) Tj
+0 -11 Td
+(em Purchase no MVP) Tj
+0 -11 Td
+(  Identificador interno   Id \(long\)) Tj
+0 -11 Td
+(  Identificador publico   ExternalId \(Guid\)) Tj
+0 -11 Td
+(  Request de criacao   Create{Entity}Request) Tj
+0 -11 Td
+(  Request de atualizacao   Update{Entity}Request) Tj
+0 -11 Td
+(  Resposta   {Entity}Response ou {Entity}ResponseDto, aplicado uniformemente) Tj
+0 -11 Td
+(  Data/hora instantanea   DateTimeOffset) Tj
+0 -11 Td
+(  Data sem horario   DateOnly) Tj
+0 -11 Td
+(  Erro de validacao   validation_error) Tj
+0 -11 Td
+(  Recurso inexistente   not_found) Tj
+0 -11 Td
+(  Conflito   conflict) Tj
+0 -11 Td
+(  Nao autenticado   unauthorized) Tj
+0 -11 Td
+(9. Conclusao) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(O projeto possui uma base adequada para evoluir e ja atende boa parte da infraestrutura obrigatoria,) Tj
+0 -11 Td
+(mas ainda apresenta sinais de desenvolvimento incremental por pessoas/etapas diferentes: nomes de) Tj
+0 -11 Td
+(DTOs divergentes, identificadores publicos inconsistentes, excecoes duplicadas, mistura de Result) Tj
+0 -11 Td
+(com exceptions, texto de Swagger de outro sistema e ausencia das evidencias academicas de qualidade) Tj
+0 -11 Td
+(e DDD.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(A sequencia recomendada e concluir primeiro testes, README, Event Storming e Swagger; depois fazer) Tj
+0 -11 Td
+(uma rodada curta de padronizacao de contratos e erros. Essas acoes aumentam a nota potencial e fazem) Tj
+0 -11 Td
+(o projeto parecer uma solucao unica, com linguagem ubiqua e decisoes arquiteturais coerentes.) Tj
+0 -11 Td
+() Tj
+0 -11 Td
+(Observacao: este relatorio e uma auditoria estatica. As conclusoes sobre comportamento devem ser) Tj
+0 -11 Td
+(complementadas pelos testes automatizados e pela execucao demonstrada no video da entrega.) Tj
+0 -11 Td
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Pages /Kids [8 0 R 9 0 R 10 0 R 11 0 R 12 0 R] /Count 5 >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 2 0 R >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 3 0 R >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 4 0 R >>
+endobj
+11 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 5 0 R >>
+endobj
+12 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R >> >> /Contents 6 0 R >>
+endobj
+13 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000004088 00000 n 
+0000008971 00000 n 
+0000012973 00000 n 
+0000017191 00000 n 
+0000019709 00000 n 
+0000019793 00000 n 
+0000019919 00000 n 
+0000020045 00000 n 
+0000020172 00000 n 
+0000020299 00000 n 
+0000020426 00000 n 
+trailer
+<< /Size 14 /Root 13 0 R >>
+startxref
+20476
+%%EOF

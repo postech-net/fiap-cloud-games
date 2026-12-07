@@ -1,6 +1,6 @@
-﻿namespace FiapCloudGames.Application.DTOs;
+namespace FiapCloudGames.Application.DTOs;
 
-public record UpdateGameRequestDTO(
+public sealed record UpdateGameRequestDto(
     string Name,
     decimal Price,
     DateTime LaunchAt,

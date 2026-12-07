@@ -53,12 +53,12 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Gestão Financeira API",
+        Title = "FIAP Cloud Games API",
         Version = "v1",
-        Description = "API para gerenciamento de despesas e receitas.",
+        Description = "API para cadastro de usuários, venda de jogos, biblioteca de jogos adquiridos e gestão de promoções.",
         Contact = new OpenApiContact
         {
-            Name = "Equipe Acadêmica",
+            Name = "FIAP Cloud Games",
             Email = "contato@fiap.com.br"
         }
     });

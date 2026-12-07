@@ -4,9 +4,9 @@ using FluentValidation;
 
 namespace FiapCloudGames.Application.Validators;
 
-public sealed class UserUpdateRequestValidator : AbstractValidator<UserUpdateRequest>
+public sealed class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequestDto>
 {
-    public UserUpdateRequestValidator()
+    public UpdateUserRequestValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty()
@@ -18,7 +18,7 @@ public sealed class UserUpdateRequestValidator : AbstractValidator<UserUpdateReq
             .Custom((password, context) =>
             {
                 foreach (var error in PasswordPolicy.Validate(password))
-                    context.AddFailure(nameof(UserUpdateRequest.Password), error);
+                    context.AddFailure(nameof(UpdateUserRequestDto.Password), error);
             });
     }
 }

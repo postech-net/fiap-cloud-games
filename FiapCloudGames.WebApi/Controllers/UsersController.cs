@@ -1,11 +1,13 @@
 using FiapCloudGames.Application.DTOs;
 using FiapCloudGames.Application.Interfaces;
+using FiapCloudGames.Domain.Enums;
+using FiapCloudGames.WebApi.Results;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FiapCloudGames.WebApi.Controllers;
 
-[Authorize(Roles = "User")]
+[Authorize(Roles = nameof(UserRoles.User))]
 [ApiController]
 [Route("api/users")]
 public sealed class UsersController(IUserService userService) : ControllerBase
@@ -13,35 +15,27 @@ public sealed class UsersController(IUserService userService) : ControllerBase
     [AllowAnonymous]
     [HttpPost]
     public async Task<ActionResult<UserResponseDto>> Create(
-        UserRequestDto request,
+        CreateUserRequestDto request,
         CancellationToken cancellationToken)
     {
         var result = await userService.CreateAsync(request, cancellationToken);
         if (result.IsSuccess)
             return Ok(result.Value);
 
-        return result.Error!.Code switch
-        {
-            "duplicate_email" => Conflict(new { message = result.Error.Message }),
-            _ => BadRequest(new { message = result.Error.Message })
-        };
+        return ResultActionResult.ToFailure(this, result);
     }
 
     [HttpPut("{externalId:guid}")]
     public async Task<ActionResult<UserResponseDto>> Update(
         Guid externalId,
-        UserUpdateRequest request,
+        UpdateUserRequestDto request,
         CancellationToken cancellationToken)
     {
         var result = await userService.UpdateAsync(externalId, request, cancellationToken);
         if (result.IsSuccess)
             return Ok(result.Value);
 
-        return result.Error!.Code switch
-        {
-            "not_found" => NotFound(new { message = result.Error.Message }),
-            _ => BadRequest(new { message = result.Error.Message })
-        };
+        return ResultActionResult.ToFailure(this, result);
     }
 
     [HttpGet("{externalId:guid}")]
@@ -52,8 +46,6 @@ public sealed class UsersController(IUserService userService) : ControllerBase
         if (result.IsSuccess)
             return Ok(result.Value);
 
-        return result.Error!.Code == "not_found"
-            ? NotFound(new { message = result.Error.Message })
-            : BadRequest(new { message = result.Error.Message });
+        return ResultActionResult.ToFailure(this, result);
     }
 }

@@ -2,6 +2,7 @@ using FiapCloudGames.Application.DTOs.Auth;
 using FiapCloudGames.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using FiapCloudGames.WebApi.Results;
 
 namespace FiapCloudGames.WebApi.Controllers;
 
@@ -12,12 +13,12 @@ public sealed class AuthController(IUserService userService) : ControllerBase
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<TokenResponse>> Login(
-        LoginRequest request,
+        LoginRequestDto request,
         CancellationToken cancellationToken)
     {
         var result = await userService.LoginAsync(request, cancellationToken);
         if (result.IsFailure)
-            return Unauthorized(new { message = result.Error!.Message });
+            return ResultActionResult.ToFailure(this, result);
 
         return Ok(result.Value);
     }

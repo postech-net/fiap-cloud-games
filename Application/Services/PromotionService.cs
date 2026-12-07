@@ -4,9 +4,9 @@ using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
+using DomainValidationException = FiapCloudGames.Domain.Exceptions.ValidationException;
 
 namespace FiapCloudGames.Application.Services;
 
@@ -45,24 +45,13 @@ public sealed class PromotionService(
         var game = await gameRepository.GetByIdAsync(request.GameId, cancellationToken)
             ?? throw new NotFoundException(nameof(Game));
 
-        if (game.IsDeleted)
-            throw new BusinessException("Não é possível criar promoção para um jogo excluído.");
-
-        if (request.Price >= game.Price)
-            throw new BusinessException("O preço promocional deve ser menor que o preço original do jogo.");
-
-        var promotion = new Promotion
-        {
-            GameId = game.Id,
-            Game = game,
-            Name = request.Name.Trim(),
-            Price = request.Price,
-            OldPrice = game.Price,
-            StartDate = EnsureUtc(request.StartDate),
-            EndDate = EnsureUtc(request.EndDate),
-            IsActive = request.IsActive,
-            IsDeleted = false
-        };
+        var promotion = Promotion.Create(
+            game,
+            request.Name,
+            request.Price,
+            request.StartDate,
+            request.EndDate,
+            request.IsActive);
 
         await promotionRepository.AddAsync(promotion, cancellationToken);
         await dbRepository.SaveChangesAsync(cancellationToken);
@@ -81,15 +70,12 @@ public sealed class PromotionService(
         var promotion = await promotionRepository.GetByIdAsync(externalId, cancellationToken)
             ?? throw new NotFoundException(nameof(Promotion));
 
-        if (request.Price >= promotion.Game.Price)
-            throw new BusinessException("O preço promocional deve ser menor que o preço original do jogo.");
-
-        promotion.Name = request.Name.Trim();
-        promotion.Price = request.Price;
-        promotion.OldPrice = promotion.Game.Price;
-        promotion.StartDate = EnsureUtc(request.StartDate);
-        promotion.EndDate = EnsureUtc(request.EndDate);
-        promotion.IsActive = request.IsActive;
+        promotion.Update(
+            request.Name,
+            request.Price,
+            request.StartDate,
+            request.EndDate,
+            request.IsActive);
 
         await dbRepository.SaveChangesAsync(cancellationToken);
 
@@ -104,8 +90,7 @@ public sealed class PromotionService(
         var promotion = await promotionRepository.GetByIdAsync(externalId, cancellationToken)
             ?? throw new NotFoundException(nameof(Promotion));
 
-        promotion.IsDeleted = true;
-        promotion.IsActive = false;
+        promotion.Deactivate();
         await dbRepository.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Promoção excluída logicamente. PromotionId: {PromotionId}", externalId);
@@ -116,14 +101,7 @@ public sealed class PromotionService(
     {
         var validation = await validator.ValidateAsync(instance, cancellationToken);
         if (!validation.IsValid)
-            throw new BusinessException(string.Join(" ", validation.Errors.Select(error => error.ErrorMessage)));
+            throw new DomainValidationException(string.Join(" ", validation.Errors.Select(error => error.ErrorMessage)));
     }
 
-    private static DateTime EnsureUtc(DateTime value)
-    {
-        if (value.Kind == DateTimeKind.Utc)
-            return value;
-
-        return value.ToUniversalTime();
-    }
 }
