@@ -1,4 +1,4 @@
-﻿using FiapCloudGames.Infrastructure.Data.Interfaces;
+﻿using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Infrastructure.Data.Persistence;
 
 namespace FiapCloudGames.Infrastructure.Data.Repositories;

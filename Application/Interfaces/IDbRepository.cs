@@ -1,4 +1,4 @@
-﻿namespace FiapCloudGames.Infrastructure.Data.Interfaces;
+﻿namespace FiapCloudGames.Application.Interfaces;
 
 public interface IDbRepository
 {

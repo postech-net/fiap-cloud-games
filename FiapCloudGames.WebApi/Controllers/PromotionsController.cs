@@ -3,6 +3,7 @@ using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using FiapCloudGames.WebApi.Results;
 
 namespace FiapCloudGames.WebApi.Controllers;
 
@@ -16,6 +17,9 @@ public sealed class PromotionsController(IPromotionService promotionService) : C
         CancellationToken cancellationToken)
     {
         var result = await promotionService.GetAllAsync(cancellationToken);
+        if (result.IsFailure)
+            return ResultActionResult.ToFailure(this, result);
+
         return Ok(result.Value);
 
     }
@@ -27,6 +31,9 @@ public sealed class PromotionsController(IPromotionService promotionService) : C
         CancellationToken cancellationToken)
     {
         var result = await promotionService.GetByIdAsync(id, cancellationToken);
+        if (result.IsFailure)
+            return ResultActionResult.ToFailure(this, result);
+
         return Ok(result.Value);
     }
 
@@ -37,6 +44,9 @@ public sealed class PromotionsController(IPromotionService promotionService) : C
         CancellationToken cancellationToken)
     {
         var result = await promotionService.CreateAsync(request, cancellationToken);
+        if (result.IsFailure)
+            return ResultActionResult.ToFailure(this, result);
+
         return Created($"api/promotions/{result.Value!.ExternalId}", result.Value);
     }
 
@@ -48,6 +58,9 @@ public sealed class PromotionsController(IPromotionService promotionService) : C
         CancellationToken cancellationToken)
     {
         var result = await promotionService.UpdateAsync(id, request, cancellationToken);
+        if (result.IsFailure)
+            return ResultActionResult.ToFailure(this, result);
+
         return Ok(result.Value);
     }
 

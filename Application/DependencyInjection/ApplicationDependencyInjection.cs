@@ -13,10 +13,10 @@ public static class ApplicationDependencyInjection
     {
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
-        services.AddScoped<IValidator<UserRequestDto>, UserRequestValidator>();
-        services.AddScoped<IValidator<UserUpdateRequest>, UserUpdateRequestValidator>();
-        services.AddScoped<IValidator<CreateGameRequestDTO>, CreateGameRequestValidator>();
-        services.AddScoped<IValidator<UpdateGameRequestDTO>, UpdateGameRequestValidator>();
+        services.AddScoped<IValidator<CreateUserRequestDto>, CreateUserRequestValidator>();
+        services.AddScoped<IValidator<UpdateUserRequestDto>, UpdateUserRequestValidator>();
+        services.AddScoped<IValidator<CreateGameRequestDto>, CreateGameRequestValidator>();
+        services.AddScoped<IValidator<UpdateGameRequestDto>, UpdateGameRequestValidator>();
         services.AddScoped<IValidator<CreatePromotionRequestDto>, CreatePromotionRequestValidator>();
         services.AddScoped<IValidator<UpdatePromotionRequestDto>, UpdatePromotionRequestValidator>();
         services.AddScoped<IGameService, GameService>();

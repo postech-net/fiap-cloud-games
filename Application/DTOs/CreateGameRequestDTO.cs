@@ -1,5 +1,7 @@
-﻿namespace FiapCloudGames.Application.DTOs;
+namespace FiapCloudGames.Application.DTOs;
 
-public record CreateGameRequestDTO(string Name, decimal Price, DateTime LaunchAt, int MinAge)
-{
-}
+public sealed record CreateGameRequestDto(
+    string Name,
+    decimal Price,
+    DateTime LaunchAt,
+    int MinAge);

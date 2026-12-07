@@ -1,7 +1,6 @@
 ﻿using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Infrastructure.Authentication;
 using FiapCloudGames.Infrastructure.Data.Interceptors;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FiapCloudGames.Infrastructure.Data.Persistence;
 using FiapCloudGames.Infrastructure.Data.Repositories;
 using Microsoft.EntityFrameworkCore;

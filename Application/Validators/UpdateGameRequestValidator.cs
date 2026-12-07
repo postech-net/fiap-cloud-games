@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace FiapCloudGames.Application.Validators;
 
-public sealed class UpdateGameRequestValidator : AbstractValidator<UpdateGameRequestDTO>
+public sealed class UpdateGameRequestValidator : AbstractValidator<UpdateGameRequestDto>
 {
     public UpdateGameRequestValidator()
     {

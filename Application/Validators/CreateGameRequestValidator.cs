@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace FiapCloudGames.Application.Validators;
 
-public sealed class CreateGameRequestValidator : AbstractValidator<CreateGameRequestDTO>
+public sealed class CreateGameRequestValidator : AbstractValidator<CreateGameRequestDto>
 {
     public CreateGameRequestValidator()
     {

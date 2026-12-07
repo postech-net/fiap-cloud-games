@@ -4,17 +4,17 @@ using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
+using DomainValidationException = FiapCloudGames.Domain.Exceptions.ValidationException;
 
 namespace FiapCloudGames.Application.Services;
 
 public class GameService(
     IGameRepository gameRepository,
     IDbRepository dbRository,
-    IValidator<CreateGameRequestDTO> createValidator,
-    IValidator<UpdateGameRequestDTO> updateValidator,
+    IValidator<CreateGameRequestDto> createValidator,
+    IValidator<UpdateGameRequestDto> updateValidator,
     ILogger<GameService> logger) : IGameService
 {
     public Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken cancellationToken = default) =>
@@ -28,7 +28,7 @@ public class GameService(
             ? throw new NotFoundException(nameof(Game)) : Result<GameResponseDto>.Success(game.ToResponse());
     }
 
-    public async Task<Result<GameResponseDto>> CreateAsync(CreateGameRequestDTO request, CancellationToken cancellationToken = default)
+    public async Task<Result<GameResponseDto>> CreateAsync(CreateGameRequestDto request, CancellationToken cancellationToken = default)
     {
         var validatorResult = await createValidator.ValidateAsync(request, cancellationToken);
 
@@ -45,14 +45,14 @@ public class GameService(
             await dbRository.SaveChangesAsync(cancellationToken);
             return Result<GameResponseDto>.Success(game.ToResponse());
         }
-        catch (Exception ex)
+        catch (ArgumentException ex)
         {
             logger.LogError(ex, "Erro ao criar o game: {GameName}", request.Name);
-            throw new BusinessException($"Criação de Game falhou com erro: {ex.Message}");
+            throw new DomainValidationException(ex.Message);
         }
     }
 
-    public async Task<Result<GameResponseDto>> UpdateAsync(Guid externalId, UpdateGameRequestDTO request, CancellationToken cancellationToken = default)
+    public async Task<Result<GameResponseDto>> UpdateAsync(Guid externalId, UpdateGameRequestDto request, CancellationToken cancellationToken = default)
     {
         var validatorResult = await updateValidator.ValidateAsync(request, cancellationToken);
 
@@ -71,10 +71,10 @@ public class GameService(
             await dbRository.SaveChangesAsync(cancellationToken);
             return Result<GameResponseDto>.Success(game.ToResponse());
         }
-        catch (Exception ex)
+        catch (ArgumentException ex)
         {
             logger.LogError(ex, "Erro ao atualizar o game com ID externo: {ExternalId}", externalId);
-            throw new BusinessException($"Atualização de Game falhou com erro: {ex.Message}");
+            throw new DomainValidationException(ex.Message);
         }
     }
 }

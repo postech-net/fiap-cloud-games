@@ -1,13 +1,15 @@
 using FiapCloudGames.Application.DTOs;
 using FiapCloudGames.Application.Interfaces;
 using FiapCloudGames.Application.Results;
+using FiapCloudGames.Domain.Enums;
+using FiapCloudGames.WebApi.Results;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FiapCloudGames.WebApi.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = nameof(UserRoles.Admin))]
 [Route("api/admin/users")]
 public sealed class AdminUsersController(IAdminUserService adminUserService) : ControllerBase
 {
@@ -49,7 +51,7 @@ public sealed class AdminUsersController(IAdminUserService adminUserService) : C
     [HttpPut("{externalId:guid}/role")]
     public async Task<ActionResult<UserResponseDto>> ChangeRole(
         Guid externalId,
-        ChangeUserRoleRequest request,
+        ChangeUserRoleRequestDto request,
         CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(request.Role))
@@ -65,8 +67,6 @@ public sealed class AdminUsersController(IAdminUserService adminUserService) : C
         if (result.IsSuccess)
             return Ok(result.Value);
 
-        return result.Error!.Code == "not_found"
-            ? NotFound(new { message = result.Error.Message })
-            : BadRequest(new { message = result.Error.Message });
+        return ResultActionResult.ToFailure(this, result);
     }
 }

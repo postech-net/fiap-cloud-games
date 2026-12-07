@@ -5,7 +5,6 @@ using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
 
@@ -16,12 +15,12 @@ public sealed class UserService(
     IDbRepository dbRepository,
     IPasswordHasher passwordHasher,
     IJwtTokenService jwtTokenService,
-    IValidator<UserRequestDto> validator,
-    IValidator<UserUpdateRequest> updateValidator,
+    IValidator<CreateUserRequestDto> validator,
+    IValidator<UpdateUserRequestDto> updateValidator,
     ILogger<UserService> logger) : IUserService
 {
     public async Task<Result<UserResponseDto>> CreateAsync(
-        UserRequestDto request,
+        CreateUserRequestDto request,
         CancellationToken cancellationToken = default)
     {
         var validatorResult = await validator.ValidateAsync(request, cancellationToken);
@@ -43,7 +42,7 @@ public sealed class UserService(
         if (await userRepository.GetByEmailAsync(email, cancellationToken) is not null)
         {
             logger.LogWarning("Falha na criação de usuário: e-mail já cadastrado.");
-            return Result<UserResponseDto>.Failure("duplicate_email", "Já existe um usuário com este e-mail.");
+            return Result<UserResponseDto>.Failure("conflict", "Já existe um usuário com este e-mail.");
         }
 
         try
@@ -68,7 +67,7 @@ public sealed class UserService(
 
     public async Task<Result<UserResponseDto>> UpdateAsync(
         Guid externalId,
-        UserUpdateRequest request,
+        UpdateUserRequestDto request,
         CancellationToken cancellationToken = default)
     {
         var validatorResult = await updateValidator.ValidateAsync(request, cancellationToken);
@@ -126,13 +125,13 @@ public sealed class UserService(
     }
 
     public async Task<Result<TokenResponse>> LoginAsync(
-        LoginRequest request,
+        LoginRequestDto request,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
         {
             logger.LogWarning("Falha de login: credenciais não informadas.");
-            return Result<TokenResponse>.Failure("invalid_credentials", "E-mail ou senha inválidos.");
+            return Result<TokenResponse>.Failure("unauthorized", "E-mail ou senha inválidos.");
         }
 
         var email = request.Email.Trim().ToLowerInvariant();
@@ -141,7 +140,7 @@ public sealed class UserService(
         if (user is null || user.IsBlocked || !passwordHasher.Verify(request.Password, user.PasswordHash))
         {
             logger.LogWarning("Falha de login para o e-mail informado.");
-            return Result<TokenResponse>.Failure("invalid_credentials", "E-mail ou senha inválidos.");
+            return Result<TokenResponse>.Failure("unauthorized", "E-mail ou senha inválidos.");
         }
 
         logger.LogInformation("Login realizado com sucesso: {UserId}", user.ExternalId);

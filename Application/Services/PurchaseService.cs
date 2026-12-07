@@ -4,7 +4,6 @@ using FiapCloudGames.Application.Mappings;
 using FiapCloudGames.Application.Results;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace FiapCloudGames.Application.Services;
@@ -23,7 +22,7 @@ public sealed class PurchaseService(
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long userId)
         {
             logger.LogWarning("Tentativa de compra sem usuário autenticado.");
-            throw new UnauthorizedAccessException("Usuário não autenticado.");
+            throw new UnauthorizedException("Usuário não autenticado.");
         }
 
         var game = await gameRepository.GetByIdAsync(request.GameId, cancellationToken);
@@ -49,16 +48,7 @@ public sealed class PurchaseService(
         var promotion = await purchaseRepository.GetActivePromotionAsync(game.Id, now, cancellationToken);
         var finalPrice = promotion?.Price ?? game.Price;
 
-        var purchase = new Purchase
-        {
-            GameId = game.Id,
-            Game = game,
-            PromotionId = promotion?.Id,
-            Promotion = promotion,
-            Price = finalPrice,
-            PurchasedAt = now,
-            CreatedByUserId = userId
-        };
+        var purchase = Purchase.Create(game, promotion, finalPrice, now, userId);
 
         await purchaseRepository.AddAsync(purchase, cancellationToken);
         await dbRepository.SaveChangesAsync(cancellationToken);
@@ -77,7 +67,7 @@ public sealed class PurchaseService(
         CancellationToken cancellationToken = default)
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long userId)
-            throw new UnauthorizedAccessException("Usuário não autenticado.");
+            throw new UnauthorizedException("Usuário não autenticado.");
 
         var purchases = await purchaseRepository.GetByUserIdAsync(userId, cancellationToken);
         var response = purchases.Select(purchase => purchase.ToResponse()).ToList();

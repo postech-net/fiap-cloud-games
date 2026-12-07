@@ -1,5 +1,4 @@
 ﻿using FiapCloudGames.Domain.Exceptions;
-using System.Net;
 using System.Text.Json;
 
 namespace FiapCloudGames.WebApi.Middlewares;
@@ -34,43 +33,53 @@ public class ExceptionHandlingMiddleware(
     {
         context.Response.ContentType = "application/json";
 
-        var (statusCode, message) = exception switch
+            var (statusCode, code, message) = exception switch
         {
+                ValidationException => (
+                    StatusCodes.Status400BadRequest,
+                    "validation_error",
+                    exception.Message
+                ),
+
             BusinessException => (
-                HttpStatusCode.BadRequest,
+                    StatusCodes.Status400BadRequest,
+                    "business_rule",
                 exception.Message
             ),
 
-            UnauthorizedAccessException => (
-                HttpStatusCode.Unauthorized,
+                UnauthorizedException => (
+                    StatusCodes.Status401Unauthorized,
+                    "unauthorized",
                 exception.Message
             ),
 
             ConflictException => (
-                HttpStatusCode.Conflict,
+                    StatusCodes.Status409Conflict,
+                    "conflict",
                 exception.Message
             ),
 
             NotFoundException => (
-                HttpStatusCode.NotFound,
+                    StatusCodes.Status404NotFound,
+                    "not_found",
                 exception.Message
             ),
 
             _ => (
-                HttpStatusCode.InternalServerError,
-                "An unexpected error occurred."
+                    StatusCodes.Status500InternalServerError,
+                    "internal_error",
+                    "Ocorreu um erro interno inesperado."
             )
         };
 
-        context.Response.StatusCode = (int)statusCode;
+            context.Response.StatusCode = statusCode;
 
-        var response = new GenerateStatusCode((int)statusCode, message);
+            var response = new ErrorResponse(statusCode, code, message);
 
         await context.Response.WriteAsync(
             JsonSerializer.Serialize(response)
         );
     }
 
-    public record GenerateStatusCode(int StatusCode, string Message)
-    { }
+    public sealed record ErrorResponse(int StatusCode, string Code, string Message);
 }

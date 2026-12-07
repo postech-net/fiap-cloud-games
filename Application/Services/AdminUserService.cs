@@ -6,7 +6,6 @@ using FiapCloudGames.Domain.Enums;
 using FiapCloudGames.Domain.Entities;
 using FiapCloudGames.Domain.Exceptions;
 using Microsoft.Extensions.Logging;
-using FiapCloudGames.Infrastructure.Data.Interfaces;
 
 namespace FiapCloudGames.Application.Services;
 
